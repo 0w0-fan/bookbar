@@ -28,8 +28,8 @@
             <thead><tr><th>ID</th><th>名称</th><th>排序</th><th>操作</th></tr></thead>
             <tbody>
             <tr th:each="c : ${categories}">
-                <td th:text="${c.id}">1</td>
-                <td>
+                <td data-label="ID" th:text="${c.id}">1</td>
+                <td data-label="名称">
                     <!-- 行内编辑：直接改名字与排序，提交 PUT -->
                     <form th:action="@{/admin/categories/{id}(id=${c.id})}" method="post" class="inline-form">
                         <input type="hidden" name="_method" value="put">
@@ -38,8 +38,8 @@
                         <button type="submit" class="btn-ghost btn-sm">保存</button>
                     </form>
                 </td>
-                <td th:text="${c.sortOrder}">0</td>
-                <td class="ops">
+                <td data-label="排序" th:text="${c.sortOrder}">0</td>
+                <td class="ops" data-label="操作">
                     <form th:replace="~{admin/layout :: deleteForm(
                             '/admin/categories/' + ${c.id}, '', '')}"></form>
                 </td>

@@ -50,25 +50,25 @@
             </thead>
             <tbody>
             <tr th:each="b : ${books}">
-                <td th:text="${b.id}">1</td>
-                <td>
+                <td data-label="ID" th:text="${b.id}">1</td>
+                <td data-label="书名">
                     <a th:href="@{/books/{id}(id=${b.id})}" target="_blank"
                        th:text="${b.titleSimple}">书名</a>
                     <span class="cell-sub" th:if="${b.title != b.titleSimple}"
                           th:text="${b.title}">繁体</span>
                 </td>
-                <td th:text="${b.author}">作者</td>
-                <td th:text="${b.categoryName} ?: '未分类'">分类</td>
-                <td>
+                <td data-label="作者" th:text="${b.author}">作者</td>
+                <td data-label="分类" th:text="${b.categoryName} ?: '未分类'">分类</td>
+                <td data-label="章节">
                     <a th:href="@{/admin/books/{id}/chapters(id=${b.id})}"
                        th:text="${b.chapterCount}">0</a>
                 </td>
-                <td th:text="${b.wordCount}">0</td>
-                <td>
+                <td data-label="字数" th:text="${b.wordCount}">0</td>
+                <td data-label="状态">
                     <span class="badge" th:classappend="'st' + ${b.status}"
                           th:text="${b.status == 0 ? '下架' : (b.status == 1 ? '连载' : '完结')}">状态</span>
                 </td>
-                <td class="ops">
+                <td class="ops" data-label="操作">
                     <a class="btn-ghost btn-sm" th:href="@{/admin/books/{id}/edit(id=${b.id})}">编辑</a>
                     <a class="btn-ghost btn-sm" th:href="@{/admin/books/{id}/chapters(id=${b.id})}">章节</a>
                     <form th:replace="~{admin/layout :: deleteForm(

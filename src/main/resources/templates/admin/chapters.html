@@ -35,13 +35,13 @@
             </thead>
             <tbody>
             <tr th:each="c : ${chapters}">
-                <td th:text="${c.chapterNo}">1</td>
-                <td>
+                <td data-label="序号" th:text="${c.chapterNo}">1</td>
+                <td data-label="标题">
                     <a th:href="@{/books/{id}/read/{cid}(id=${book.id}, cid=${c.id})}"
                        target="_blank" th:text="${c.title}">标题</a>
                 </td>
-                <td th:text="${c.wordCount}">0</td>
-                <td class="ops">
+                <td data-label="字数" th:text="${c.wordCount}">0</td>
+                <td class="ops" data-label="操作">
                     <a class="btn-ghost btn-sm"
                        th:href="@{/admin/chapters/{id}/edit(id=${c.id})}">编辑</a>
                     <form th:replace="~{admin/layout :: deleteForm(

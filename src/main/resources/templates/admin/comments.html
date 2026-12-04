@@ -29,15 +29,15 @@
             <thead><tr><th>ID</th><th>书名</th><th>评论人</th><th>内容</th><th>时间</th><th>操作</th></tr></thead>
             <tbody>
             <tr th:each="c : ${comments}">
-                <td th:text="${c.id}">1</td>
-                <td>
+                <td data-label="ID" th:text="${c.id}">1</td>
+                <td data-label="书名">
                     <a th:href="@{/books/{id}(id=${c.bookId})}" target="_blank"
                        th:text="${c.bookTitle}">书名</a>
                 </td>
-                <td th:text="${c.nickname}">昵称</td>
-                <td class="cell-wrap" th:text="${c.content}">内容</td>
-                <td th:text="${#dates.format(c.createTime,'MM-dd HH:mm')}">时间</td>
-                <td class="ops">
+                <td data-label="评论人" th:text="${c.nickname}">昵称</td>
+                <td class="cell-wrap" data-label="内容" th:text="${c.content}">内容</td>
+                <td data-label="时间" th:text="${#dates.format(c.createTime,'MM-dd HH:mm')}">时间</td>
+                <td class="ops" data-label="操作">
                     <form th:replace="~{admin/layout :: deleteForm(
                             '/admin/comments/' + ${c.id}, '', '')}"></form>
                 </td>

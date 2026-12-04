@@ -184,6 +184,77 @@
 }
 .inp-sm { width: 140px; }
 
+/* ============================================================
+   手机端后台（H5）
+   表格在手机上没法横着塞 8 列，改成「每行一张卡片」：
+   用 data-label 把表头文字挪到每个单元格前面。
+   ============================================================ */
+@media (max-width: 640px) {
+
+    .admin-wrap { padding: 14px 12px 40px; gap: 14px; }
+
+    .admin-side {
+        overflow-x: auto;
+        white-space: nowrap;
+        flex-wrap: nowrap;
+        padding: 0;
+    }
+    .admin-side a { padding: 12px 14px; font-size: .88rem; }
+
+    .admin-head h2 { font-size: 1.1rem; }
+
+    /* 筛选栏单列 */
+    .filter-bar { flex-direction: column; align-items: stretch; }
+    .filter-bar input, .filter-bar select, .filter-bar button { width: 100%; }
+
+    /* 表格 → 卡片 */
+    .data-table thead { display: none; }
+
+    .data-table, .data-table tbody, .data-table tr, .data-table td {
+        display: block;
+        width: 100%;
+    }
+
+    .data-table tr {
+        border: 1px solid #e3ddd2;
+        border-radius: 8px;
+        margin-bottom: 12px;
+        padding: 6px 12px;
+        background: #fff;
+    }
+
+    .data-table td {
+        border-bottom: 1px dashed #f0ece4;
+        padding: 9px 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+    }
+    .data-table td:last-child { border-bottom: none; }
+
+    /* 表头文字由 data-label 提供 */
+    .data-table td::before {
+        content: attr(data-label);
+        color: #a39a90;
+        font-size: .8rem;
+        flex-shrink: 0;
+    }
+
+    .data-table td.cell-wrap { display: block; }
+    .data-table td.cell-wrap::before { display: block; margin-bottom: 4px; }
+
+    .ops { flex-wrap: wrap; justify-content: flex-end; }
+    .empty-cell { text-align: center; }
+
+    /* 表单单列 */
+    .form-grid { grid-template-columns: 1fr; padding: 16px; }
+    .form-grid input, .form-grid select, .form-grid textarea { font-size: 16px; }
+
+    /* 任务卡片竖排 */
+    .task-cards { grid-template-columns: 1fr; }
+}
+
 /* 窄屏 */
 @media (max-width: 900px) {
     .admin-wrap { flex-direction: column; }
@@ -194,4 +265,40 @@
     .form-grid { grid-template-columns: 1fr; }
     .data-table { font-size: .82rem; }
     .data-table th, .data-table td { padding: 8px 6px; }
+}
+
+/* ---------------- 任务面板 ---------------- */
+.task-cards {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+    margin: 16px 0 20px;
+}
+
+.task-card {
+    background: #fff;
+    border: 1px solid #e3ddd2;
+    border-radius: 8px;
+    padding: 18px 20px;
+}
+
+.task-card h3 {
+    margin: 0 0 8px;
+    font-size: 1rem;
+    color: #4a3520;
+}
+
+.task-card .hint { margin: 0 0 14px; font-size: .84rem; line-height: 1.7; }
+
+.task-card button[disabled] {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+code {
+    background: #f4f0e9;
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-size: .85em;
+    font-family: Consolas, Monaco, monospace;
 }

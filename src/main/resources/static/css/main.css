@@ -549,16 +549,122 @@ h2 { font-size: 1.5rem; color: #4a3520; margin-bottom: 10px; }
 
 .crumb { font-size: .85rem; color: #a39a90; margin-bottom: 12px; }
 
-/* ---------------- 响应式（阶段 6 会细化）---------------- */
+/* ============================================================
+   响应式 / H5 适配（阶段 6）
+   断点：1200 平板横 / 900 平板竖 / 640 手机
+   ============================================================ */
+
 @media (max-width: 1200px) {
     .book-grid { grid-template-columns: repeat(3, 1fr); }
 }
+
 @media (max-width: 900px) {
     .book-grid { grid-template-columns: repeat(2, 1fr); }
     .chapter-list.full { columns: 1; }
     .detail-head { flex-direction: column; }
     .detail-head .book-cover.large { width: 140px; }
+    .hero { padding: 32px 20px; }
 }
+
+/* ---------------- 手机 ---------------- */
 @media (max-width: 640px) {
-    .book-grid { grid-template-columns: 1fr; }
+
+    /* 基础：正文不小于 16px，否则 iOS Safari 聚焦输入框时会自动放大页面 */
+    body { font-size: 16px; }
+    input, select, textarea { font-size: 16px !important; }
+
+    /* 顶部导航：汉堡菜单展开为整行下拉 */
+    .nav-inner { padding: 0 14px; }
+    .nav-toggle { display: flex; }
+
+    .nav-menu {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0;
+        background: #fff;
+        border-bottom: 1px solid #e3ddd2;
+        box-shadow: 0 8px 20px rgba(74, 53, 32, .08);
+        padding: 6px 0;
+        z-index: 60;
+    }
+    .nav-menu.open { display: flex; }
+
+    .nav-menu > a,
+    .nav-menu .nav-user > a,
+    .nav-menu .nav-guest > a {
+        padding: 13px 18px;          /* 触摸目标高度 ≥44px */
+        border-bottom: 1px solid #f4f0e9;
+        font-size: 1rem;
+    }
+
+    .nav-user, .nav-guest {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0;
+        border-left: none;
+        padding-left: 0;
+    }
+
+    .nav-who {
+        padding: 12px 18px;
+        border-bottom: 1px solid #f4f0e9;
+    }
+
+    .nav-logout { padding: 8px 18px 12px; }
+    .nav-logout button { width: 100%; padding: 11px; font-size: 1rem; }
+
+    /* 书卡：手机单列，封面与信息横排更省高度 */
+    .book-grid { grid-template-columns: 1fr; gap: 12px; }
+
+    .book-card {
+        flex-direction: row;
+        align-items: center;
+        gap: 12px;
+        padding: 10px;
+    }
+    .book-card .book-cover {
+        width: 64px;
+        height: 88px;
+        flex-shrink: 0;
+    }
+    .book-card .book-meta { min-width: 0; }
+    .book-card .book-title { font-size: 1rem; }
+
+    /* 筛选栏：控件各占一行，避免挤成一条缝 */
+    .filter-bar { flex-direction: column; align-items: stretch; }
+    .filter-bar input,
+    .filter-bar select,
+    .filter-bar button { width: 100%; }
+
+    /* 分页：按钮加大 */
+    .pager a, .pager span { padding: 9px 14px; }
+
+    /* 详情页 */
+    .detail-head { align-items: center; text-align: center; }
+    .detail-actions { flex-direction: column; }
+    .detail-actions .btn-primary,
+    .detail-actions .btn-ghost { width: 100%; text-align: center; }
+
+    /* 首页栏目标题 */
+    .section-head { flex-direction: column; align-items: flex-start; gap: 6px; }
+
+    /* 页脚 */
+    .site-foot { padding: 28px 16px; }
+}
+
+/* 刘海屏安全区 */
+@supports (padding: max(0px)) {
+    .nav-inner {
+        padding-left: max(14px, env(safe-area-inset-left));
+        padding-right: max(14px, env(safe-area-inset-right));
+    }
+    .site-foot {
+        padding-bottom: max(28px, env(safe-area-inset-bottom));
+    }
 }

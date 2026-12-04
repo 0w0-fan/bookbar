@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>任务管理 · 书吧后台</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+</head>
+<body>
+<div th:replace="~{fragments/nav :: nav}"></div>
+
+<div class="admin-wrap">
+    <div th:replace="~{admin/layout :: sidebar('tasks')}"></div>
+
+    <main class="admin-main">
+        <div class="admin-head"><h2>任务管理（异步 / 定时）</h2></div>
+        <div th:replace="~{admin/layout :: flash}"></div>
+
+        <div class="task-cards">
+            <div class="task-card">
+                <h3>重算热度</h3>
+                <p class="hint">
+                    热度 = 收藏数×5 + 书评数×3 + 阅读人数×1。<br>
+                    定时：每 10 分钟自动执行。
+                </p>
+                <form th:action="@{/admin/tasks/heat}" method="post">
+                    <button type="submit" class="btn-primary" th:disabled="${busy}">立即执行（异步）</button>
+                </form>
+            </div>
+
+            <div class="task-card">
+                <h3>校准章节统计</h3>
+                <p class="hint">
+                    按实际章节回写书籍的章节数与总字数。<br>
+                    定时：每天 03:30 自动执行。
+                </p>
+                <form th:action="@{/admin/tasks/stats}" method="post">
+                    <button type="submit" class="btn-primary" th:disabled="${busy}">立即执行（异步）</button>
+                </form>
+            </div>
+        </div>
+
+        <p class="hint">
+            点按钮后页面会<b>立刻</b>跳回，任务在线程池里跑，
+            线程名为 <code>bookbar-async-N</code>。下面刷新可见执行结果。
+        </p>
+
+        <table class="data-table">
+            <thead>
+            <tr><th>任务</th><th>触发方式</th><th>开始时间</th><th>状态</th><th>耗时</th><th>结果</th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="l : ${logs}">
+                <td th:text="${l.name}">任务</td>
+                <td>
+                    <span class="badge" th:classappend="${l.trigger == 'SCHEDULED'} ? 'st2' : 'st1'"
+                          th:text="${l.trigger == 'SCHEDULED'} ? '定时' : '手动'">手动</span>
+                </td>
+                <td th:text="${l.startTimeText}">时间</td>
+                <td>
+                    <span class="badge"
+                          th:classappend="${l.status == 'SUCCESS'} ? 'st1' : (${l.status == 'FAILED'} ? 'st0' : 'st2')"
+                          th:text="${l.status == 'SUCCESS'} ? '成功' : (${l.status == 'FAILED'} ? '失败' : '运行中')">状态</span>
+                </td>
+                <td th:text="${l.elapsedMs} + ' ms'">0 ms</td>
+                <td class="cell-wrap" th:text="${l.message}">结果</td>
+            </tr>
+            <tr th:if="${logs.isEmpty()}">
+                <td colspan="6" class="empty-cell">
+                    还没有执行记录。点上面的按钮，或等定时任务触发。
+                </td>
+            </tr>
+            </tbody>
+        </table>
+
+        <p class="hint">
+            记录保存在内存中（最多 50 条），重启清空——任务日志属于运行时观测数据，
+            不写业务表，避免污染 9 张表的结构。
+        </p>
+    </main>
+</div>
+</body>
+</html>

@@ -26,15 +26,15 @@
             <thead><tr><th>ID</th><th>名称</th><th>操作</th></tr></thead>
             <tbody>
             <tr th:each="t : ${tags}">
-                <td th:text="${t.id}">1</td>
-                <td>
+                <td data-label="ID" th:text="${t.id}">1</td>
+                <td data-label="名称">
                     <form th:action="@{/admin/tags/{id}(id=${t.id})}" method="post" class="inline-form">
                         <input type="hidden" name="_method" value="put">
                         <input type="text" name="name" th:value="${t.name}" required maxlength="50" class="inp-sm">
                         <button type="submit" class="btn-ghost btn-sm">保存</button>
                     </form>
                 </td>
-                <td class="ops">
+                <td class="ops" data-label="操作">
                     <form th:replace="~{admin/layout :: deleteForm(
                             '/admin/tags/' + ${t.id}, '', '')}"></form>
                 </td>

@@ -130,9 +130,59 @@ body[data-theme="night"] .reader-note { border-color: #343438; color: #6f6a63; }
 body[data-theme="night"] .reader-nav a { border-color: #343438; color: #b8b4ad; }
 body[data-theme="night"] .icon-btn { background: #2a2a2e; border-color: #3a3a3f; color: #c9c4bc; }
 
-/* 窄屏 */
+/* ============================================================
+   手机阅读（H5）
+   目标：单手可读、翻章不用精确点小链接
+   ============================================================ */
 @media (max-width: 640px) {
-    .reader-paper { padding: 28px 20px 24px; line-height: 1.9; }
-    .reader-nav { flex-direction: column; }
-    .reader-nav a, .reader-nav .disabled { max-width: none; text-align: center; }
+
+    /* 纸张铺满，减少左右留白，手机上多显示几个字 */
+    .reader-wrap { padding: 0 0 40px; }
+    .reader-paper {
+        padding: 24px 18px 20px;
+        border-radius: 0;
+        border-left: none;
+        border-right: none;
+        line-height: 2.0;            /* 手机行距放大，长时间阅读不累 */
+        font-size: 18px;
+        min-height: calc(100vh - 56px);
+    }
+
+    .reader-title { font-size: 1.25rem; line-height: 1.6; }
+
+    /* 工具栏吸顶，字号/背景随手可调 */
+    .reader-toolbar {
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        padding: 8px 12px;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    /* 工具按钮触摸目标 ≥44px */
+    .icon-btn, .reader-toolbar button {
+        min-width: 44px;
+        min-height: 44px;
+        font-size: .95rem;
+    }
+
+    /* 翻章按钮：整行大按钮，拇指好点 */
+    .reader-nav { flex-direction: column; gap: 10px; margin-top: 32px; }
+    .reader-nav a,
+    .reader-nav .disabled {
+        max-width: none;
+        width: 100%;
+        text-align: center;
+        padding: 14px 12px;
+        font-size: .95rem;
+    }
+
+    .reader-note { font-size: .78rem; }
+}
+
+/* 横屏手机：工具栏一行放得下就别换行 */
+@media (max-width: 900px) and (orientation: landscape) {
+    .reader-paper { padding: 20px 24px; line-height: 1.85; }
+    .reader-nav { flex-direction: row; }
 }

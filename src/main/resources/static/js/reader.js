@@ -91,4 +91,46 @@
             if (next && next.textContent.indexOf('下一章') >= 0) { next.click(); }
         }
     });
+
+    /* ---------------- 移动端左右滑动翻章 ---------------- */
+    /*
+      用 touchstart/touchend 的横坐标差判断方向，不引入任何手势库。
+      判定条件三个都要满足，否则容易误触：
+        1. 横向位移 > 60px（阈值太小会把「竖着滑页面」误判成翻章）
+        2. 横向位移明显大于纵向位移（排除斜着滑）
+        3. 触摸时长 < 800ms（长按拖动是在选字，不该翻章）
+    */
+    var SWIPE_MIN_X = 60;
+    var SWIPE_MAX_MS = 800;
+    var touchStartX = 0, touchStartY = 0, touchStartT = 0;
+
+    function navLink(keyword, fromEnd) {
+        var links = document.querySelectorAll('.reader-nav a');
+        if (!links.length) { return null; }
+        var link = fromEnd ? links[links.length - 1] : links[0];
+        if (link && link.textContent.indexOf(keyword) >= 0) { return link; }
+        return null;
+    }
+
+    paper.addEventListener('touchstart', function (e) {
+        if (e.touches.length !== 1) { return; }
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+        touchStartT = Date.now();
+    }, { passive: true });
+
+    paper.addEventListener('touchend', function (e) {
+        if (e.changedTouches.length !== 1) { return; }
+        var dx = e.changedTouches[0].clientX - touchStartX;
+        var dy = e.changedTouches[0].clientY - touchStartY;
+        var dt = Date.now() - touchStartT;
+
+        if (dt > SWIPE_MAX_MS) { return; }
+        if (Math.abs(dx) < SWIPE_MIN_X) { return; }
+        if (Math.abs(dx) < Math.abs(dy) * 1.5) { return; }
+
+        // 右滑 = 上一章；左滑 = 下一章
+        var target = dx > 0 ? navLink('上一章', false) : navLink('下一章', true);
+        if (target) { target.click(); }
+    }, { passive: true });
 })();

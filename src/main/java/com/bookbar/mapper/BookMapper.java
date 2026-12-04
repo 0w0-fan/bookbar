@@ -66,6 +66,28 @@ public interface BookMapper {
     /** 删除书籍（章节/书架/进度/书评/标签关联由外键 ON DELETE CASCADE 清理）。 */
     int deleteById(@Param("id") Integer id);
 
+    // ==================== 统计重算（阶段 6 异步任务）====================
+
+    /**
+     * 一条 SQL 重算全部书籍热度。
+     *
+     * <p>热度 = 收藏数×5 + 书评数×3 + 阅读人数×1。
+     * 用 JOIN 子查询一次性更新，而不是「查出来再逐条 update」：
+     * 50 本书逐条更新要 51 次往返，一条 SQL 就够，且天然原子。
+     *
+     * @return 受影响行数
+     */
+    int recalcHeatAll();
+
+    /** 全部书籍 id，章节统计校准用。 */
+    List<Integer> listAllIds();
+
+    /**
+     * 按实际章节校准某本书的 chapter_count 与 word_count。
+     * 章节增删后调用，避免 book 表的冗余统计字段与实际不符。
+     */
+    int syncChapterStats(@Param("bookId") Integer bookId);
+
     /** 重算热度：定时任务用（阶段 6 的 @Scheduled），按书架收藏数加权。 */
     int recalcHeat();
 }

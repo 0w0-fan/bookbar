@@ -189,4 +189,39 @@
         DELETE FROM book WHERE id = #{id}
     </delete>
 
+
+    <!-- ==================== 统计重算（阶段 6 异步任务）==================== -->
+
+    <!--
+      热度重算：三个来源各算一次计数，再按权重合成。
+      LEFT JOIN 保证「没被收藏/没书评/没人读」的书也会被更新为 0，
+      否则新书的热度会一直停留在旧值。
+    -->
+    <update id="recalcHeatAll">
+        UPDATE book b
+        LEFT JOIN (SELECT book_id, COUNT(*) AS c FROM bookshelf        GROUP BY book_id) s ON s.book_id = b.id
+        LEFT JOIN (SELECT book_id, COUNT(*) AS c FROM book_comment     GROUP BY book_id) m ON m.book_id = b.id
+        LEFT JOIN (SELECT book_id, COUNT(*) AS c FROM reading_progress GROUP BY book_id) p ON p.book_id = b.id
+        SET b.heat = COALESCE(s.c, 0) * 5 + COALESCE(m.c, 0) * 3 + COALESCE(p.c, 0) * 1
+    </update>
+
+    <select id="listAllIds" resultType="java.lang.Integer">
+        SELECT id FROM book ORDER BY id
+    </select>
+
+    <!--
+      章节统计校准：以 book_chapter 的真实数据为准，回写 book 的冗余字段。
+      只统计有正文的章节（word_count 由章节表自己维护）。
+    -->
+    <update id="syncChapterStats">
+        UPDATE book b
+        LEFT JOIN (
+            SELECT book_id, COUNT(*) AS cnt, COALESCE(SUM(word_count), 0) AS words
+            FROM book_chapter GROUP BY book_id
+        ) c ON c.book_id = b.id
+        SET b.chapter_count = COALESCE(c.cnt, 0),
+            b.word_count    = COALESCE(c.words, 0)
+        WHERE b.id = #{bookId}
+    </update>
+
 </mapper>
