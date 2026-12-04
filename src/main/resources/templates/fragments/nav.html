@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<!--
+  公共导航栏片段
+  用法：<div th:replace="~{fragments/nav :: nav}"></div>
+  sec:authorize 需要 thymeleaf-extras-springsecurity5 依赖 + xmlns:sec 命名空间，
+  缺任何一个 th: 属性都不会生效（任务文档阶段 3 关键坑②）
+-->
+<div th:fragment="nav" class="nav">
+    <div class="nav-inner">
+        <a class="nav-brand" th:href="@{/}">书吧</a>
+
+        <button class="nav-toggle" type="button" aria-label="菜单"
+                onclick="document.getElementById('navMenu').classList.toggle('open')">
+            <span></span><span></span><span></span>
+        </button>
+
+        <div class="nav-menu" id="navMenu">
+            <a th:href="@{/}">首页</a>
+            <a th:href="@{/books}">全部书籍</a>
+            <a th:href="@{/search}">搜索</a>
+
+            <!-- 已登录：显示昵称/用户名 + 角色徽标 + 书架 + 后台入口 + 登出 -->
+            <span sec:authorize="isAuthenticated()" class="nav-user">
+                <a th:href="@{/bookshelf}">我的书架</a>
+                <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/books}">后台管理</a>
+
+                <!--
+                  loginName / loginRole 由 GlobalModelAdvice 注入。
+                  不要在这里写 roles.toString() 之类的方法调用：
+                  SpEL 会反射执行它，JDK 21 下抛 InaccessibleObjectException，
+                  页面直接 500（详见 GlobalModelAdvice 注释）。
+                -->
+                <span class="nav-who">
+                    <span th:text="${loginName}">用户名</span>
+                    <span class="role-badge" th:text="${loginRole}">ROLE</span>
+                </span>
+
+                <form th:action="@{/logout}" method="post" class="nav-logout">
+                    <button type="submit">退出</button>
+                </form>
+            </span>
+
+            <!-- 未登录：登录 / 注册 -->
+            <span sec:authorize="!isAuthenticated()" class="nav-guest">
+                <a th:href="@{/login}">登录</a>
+                <a class="btn-primary" th:href="@{/register}">注册</a>
+            </span>
+        </div>
+    </div>
+</div>
+</body>
+</html>

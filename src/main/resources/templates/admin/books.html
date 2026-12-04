@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>后台 · 书籍管理</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+<body>
+<div th:replace="~{fragments/nav :: nav}"></div>
+
+<div class="container">
+    <h2>后台 · 书籍管理</h2>
+    <p class="subtitle">
+        阶段 3 占位页：本页仅用于验证「未登录跳登录 / 普通用户 403 / 管理员 200」三条权限判据，
+        完整的增删改查在阶段 5 实现。
+    </p>
+
+    <div class="status-card">
+        <table>
+            <tr><th>当前登录用户</th><td th:text="${loginName}">-</td></tr>
+            <tr><th>角色</th><td th:text="${loginRole}">-</td></tr>
+            <tr><th>权限校验</th><td>已通过 <code>hasRole('ADMIN')</code> 拦截</td></tr>
+        </table>
+    </div>
+
+    <p class="hint"><a th:href="@{/}">← 返回首页</a></p>
+</div>
+</body>
+</html>

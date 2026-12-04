@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>登录 · 书吧</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+<body>
+<div th:replace="~{fragments/nav :: nav}"></div>
+
+<div class="auth-wrap">
+    <div class="auth-card">
+        <h2>登录书吧</h2>
+        <p class="auth-sub">用你的账号继续阅读</p>
+
+        <!-- 失败提示：不区分「用户不存在 / 密码错误」，避免用户名枚举 -->
+        <div class="alert alert-error" th:if="${param.error}">
+            用户名或密码错误，或账号已被禁用。
+        </div>
+        <div class="alert alert-ok" th:if="${param.logout}">已安全退出。</div>
+        <div class="alert alert-ok" th:if="${param.registered}">
+            注册成功，请使用
+            <b th:text="${param.registered[0]}">用户名</b> 登录。
+        </div>
+
+        <!--
+          POST /login 由 Spring Security 接管，不经过 Controller。
+          th:action 会自动注入 CSRF 隐藏域（_csrf），这是开启 CSRF 后表单能提交的前提。
+        -->
+        <form th:action="@{/login}" method="post" class="auth-form">
+            <label>
+                <span>用户名</span>
+                <input type="text" name="username" autocomplete="username"
+                       required autofocus placeholder="请输入用户名">
+            </label>
+            <label>
+                <span>密码</span>
+                <input type="password" name="password" autocomplete="current-password"
+                       required placeholder="请输入密码">
+            </label>
+            <button type="submit" class="btn-primary btn-block">登 录</button>
+        </form>
+
+        <p class="auth-foot">
+            还没有账号？<a th:href="@{/register}">立即注册</a>
+        </p>
+    </div>
+</div>
+</body>
+</html>

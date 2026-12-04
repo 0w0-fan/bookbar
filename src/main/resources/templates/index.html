@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,21 +8,31 @@
     <link rel="stylesheet" th:href="@{/css/main.css}">
 </head>
 <body>
+<div th:replace="~{fragments/nav :: nav}"></div>
+
 <div class="container">
     <h1>书吧</h1>
-    <p class="subtitle">轻量级在线阅读平台 —— 骨架启动成功（阶段 0）</p>
+    <p class="subtitle">轻量级在线阅读平台</p>
 
     <div class="status-card">
         <table>
-            <tr><th>项</th><th>值</th></tr>
-            <tr><td>Spring Boot</td><td>2.7.6</td></tr>
-            <tr><td>JDK</td><td th:text="${jdkVersion}">21</td></tr>
-            <tr><td>端口</td><td>8081</td></tr>
-            <tr><td>构建时间</td><td th:text="${buildTime}">-</td></tr>
+            <tr><th>当前阶段</th><td>阶段 3 · 认证与权限</td></tr>
+            <tr><th>登录状态</th>
+                <td>
+                    <span sec:authorize="isAuthenticated()">
+                        已登录：<b th:text="${loginName}">-</b>
+                        （<span th:text="${loginRole}">-</span>）
+                    </span>
+                    <span sec:authorize="!isAuthenticated()">未登录（访客）</span>
+                </td>
+            </tr>
+            <tr><th>Spring Boot</th><td>2.7.6</td></tr>
+            <tr><th>JDK</th><td th:text="${jdkVersion}">21</td></tr>
+            <tr><th>端口</th><td>8081</td></tr>
         </table>
     </div>
 
-    <p class="hint">后续阶段将在此基础上叠加数据库、认证、阅读与后台功能。</p>
+    <p class="hint">前台阅读功能在阶段 4 落地；后台管理在阶段 5 落地。</p>
 </div>
 </body>
 </html>

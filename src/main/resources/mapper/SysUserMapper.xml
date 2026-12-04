@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  用户表映射文件
+  三层绑定：namespace → Mapper 接口；标签 id → 接口方法；resultType → 返回类型
+  列名下划线已由 mapUnderscoreToCamelCase=true 自动转小驼峰，无需手写 resultMap
+-->
+<mapper namespace="com.bookbar.mapper.SysUserMapper">
+
+    <sql id="baseColumns">
+        id, username, password, nickname, email, role, status, create_time
+    </sql>
+
+    <!-- 认证用：必须带出 password（BCrypt 哈希），由 UserDetailsService 交给 PasswordEncoder 校验 -->
+    <select id="findByUsername" resultType="SysUser">
+        SELECT <include refid="baseColumns"/>
+        FROM sys_user
+        WHERE username = #{username}
+        LIMIT 1
+    </select>
+
+    <select id="findById" resultType="SysUser">
+        SELECT <include refid="baseColumns"/>
+        FROM sys_user
+        WHERE id = #{id}
+    </select>
+
+    <select id="countByUsername" resultType="int">
+        SELECT COUNT(*) FROM sys_user WHERE username = #{username}
+    </select>
+
+    <select id="findAll" resultType="SysUser">
+        SELECT id, username, nickname, email, role, status, create_time
+        FROM sys_user
+        ORDER BY id
+    </select>
+
+    <!-- 密码由 Service 层先用 BCryptPasswordEncoder 编码，再传入；此 SQL 不接触明文 -->
+    <insert id="insert" parameterType="SysUser" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sys_user (username, password, nickname, email, role, status, create_time)
+        VALUES (#{username}, #{password}, #{nickname}, #{email}, #{role}, #{status}, NOW())
+    </insert>
+
+</mapper>

@@ -100,7 +100,35 @@ java -jar target\bookbar-1.0.0.jar --spring.profiles.active=prod
 
 ---
 
-## 5. 目录结构
+## 5. 安全设计
+
+| 项 | 做法 |
+|---|---|
+| 密码存储 | BCrypt（cost=10），60 字符哈希，自带随机盐，单向不可逆；数据库无明文 |
+| 角色模型 | RBAC 三类：`ADMIN` / `VIP` / `USER`；角色继承 `ADMIN ⊃ VIP ⊃ USER` |
+| 角色前缀 | 库里存裸值 `ADMIN`，`UserDetailsService` 拼成 `ROLE_ADMIN`（`hasRole()` 会自动补前缀） |
+| 配置写法 | `SecurityFilterChain` Bean（Spring Security 5.7 起 `WebSecurityConfigurerAdapter` 已废弃） |
+| CSRF | **开启**。表单用 Thymeleaf `th:action` 自动注入隐藏域；无 token 的 POST 返回 403 |
+| 未登录拦截 | 受保护路径 302 → `/login`，登录后回原页面 |
+| 越权拦截 | 已登录但角色不足返回 403（`user`、`vip` 访问 `/admin/**` 均被拦） |
+| 账号禁用 | `sys_user.status=0` 时登录被拒 |
+| 敏感信息 | 日志只记用户名与角色，不记口令/哈希；邮箱在页面展示时脱敏 |
+| 参数安全 | 全 SQL 参数化（`#{}`），无字符串拼接 |
+
+### 权限矩阵
+
+| 功能 | 访客 | USER | VIP | ADMIN |
+|---|:--:|:--:|:--:|:--:|
+| 浏览首页 / 列表 / 搜索 | ✅ | ✅ | ✅ | ✅ |
+| 书籍详情 / 章节目录 | ✅ | ✅ | ✅ | ✅ |
+| 阅读正文（前 3 章） | ✅ | ✅ | ✅ | ✅ |
+| 阅读正文（全部章节） | ❌ | ❌ | ✅ | ✅ |
+| 书架 / 阅读进度 / 发书评 | ❌ | ✅ | ✅ | ✅ |
+| 后台管理（书籍/章节/用户/分类/标签/书评） | ❌ | ❌ | ❌ | ✅ |
+
+---
+
+## 6. 目录结构
 
 ```
 bookbar/
@@ -124,7 +152,7 @@ bookbar/
 
 ---
 
-## 6. 数据来源与合规
+## 7. 数据来源与合规
 
 - 数据源：**中文维基文库**（https://zh.wikisource.org），**仅公有领域作品**（作者逝世逾 50 年）。
 - 遵守 robot policy：走代理、**1 请求/秒**、并发 1、可识别 User-Agent。
@@ -133,7 +161,7 @@ bookbar/
 
 ---
 
-## 7. Git 提交规范
+## 8. Git 提交规范
 
 提交信息采用 `type(scope): 描述` 形式，例如：
 

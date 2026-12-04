@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>403 · 无访问权限</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+<body>
+<!--
+  Spring Boot 的错误处理机制会为 403 状态自动渲染 templates/error/403.html，
+  同时保留 HTTP 403 状态码（验收 B2 要求「普通用户访问后台返回 403」）。
+-->
+<div class="container error-page">
+    <h1>403</h1>
+    <p class="subtitle">当前账号没有访问这个页面的权限。</p>
+    <p class="hint">
+        后台管理仅限管理员（ADMIN）访问。<br>
+        <a th:href="@{/}">返回首页</a>
+    </p>
+</div>
+</body>
+</html>

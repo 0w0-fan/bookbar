@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>注册 · 书吧</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+<body>
+<div th:replace="~{fragments/nav :: nav}"></div>
+
+<div class="auth-wrap">
+    <div class="auth-card">
+        <h2>注册账号</h2>
+        <p class="auth-sub">只需用户名与密码，不收集手机号等个人信息</p>
+
+        <div class="alert alert-error" th:if="${error}" th:text="${error}">错误提示</div>
+
+        <form th:action="@{/register}" method="post" class="auth-form">
+            <label>
+                <span>用户名 <em>*</em></span>
+                <input type="text" name="username" required
+                       pattern="[A-Za-z0-9_]{3,20}"
+                       title="3-20 位字母、数字或下划线"
+                       th:value="${username}" placeholder="3-20 位字母/数字/下划线">
+            </label>
+            <label>
+                <span>昵称</span>
+                <input type="text" name="nickname" maxlength="50"
+                       th:value="${nickname}" placeholder="不填则默认使用用户名">
+            </label>
+            <label>
+                <span>邮箱（可选，页面展示时会脱敏）</span>
+                <input type="email" name="email" maxlength="100"
+                       th:value="${email}" placeholder="you@example.com">
+            </label>
+            <label>
+                <span>密码 <em>*</em></span>
+                <input type="password" name="password" required minlength="6" maxlength="32"
+                       autocomplete="new-password" placeholder="6-32 位">
+            </label>
+            <label>
+                <span>确认密码 <em>*</em></span>
+                <input type="password" name="confirmPassword" required minlength="6" maxlength="32"
+                       autocomplete="new-password" placeholder="再次输入密码">
+            </label>
+            <button type="submit" class="btn-primary btn-block">注 册</button>
+        </form>
+
+        <p class="auth-foot">
+            已有账号？<a th:href="@{/login}">去登录</a>
+        </p>
+        <p class="auth-note">
+            密码使用 BCrypt 加盐哈希存储（cost=10），服务端不保存明文。
+        </p>
+    </div>
+</div>
+</body>
+</html>
