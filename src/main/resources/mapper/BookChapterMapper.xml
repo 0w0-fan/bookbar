@@ -49,4 +49,35 @@
         SELECT COUNT(*) FROM book_chapter WHERE book_id = #{bookId}
     </select>
 
+
+    <!-- ==================== 后台管理 ==================== -->
+    <insert id="insert" parameterType="BookChapter" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO book_chapter (book_id, volume, chapter_no, title, content, word_count)
+        VALUES (#{bookId}, #{volume}, #{chapterNo}, #{title}, #{content}, #{wordCount})
+    </insert>
+
+    <!--
+      content 用 <if> 单独判断：后台「改标题不改正文」时不应把 LONGTEXT 整段回传，
+      传 null 就保持原值，避免一次误操作覆盖几十万字。
+    -->
+    <update id="update" parameterType="BookChapter">
+        UPDATE book_chapter
+        <set>
+            <if test="volume != null">volume = #{volume},</if>
+            <if test="chapterNo != null">chapter_no = #{chapterNo},</if>
+            <if test="title != null">title = #{title},</if>
+            <if test="content != null">content = #{content},</if>
+            <if test="wordCount != null">word_count = #{wordCount},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM book_chapter WHERE id = #{id}
+    </delete>
+
+    <select id="maxChapterNo" resultType="java.lang.Integer">
+        SELECT MAX(chapter_no) FROM book_chapter WHERE book_id = #{bookId}
+    </select>
+
 </mapper>

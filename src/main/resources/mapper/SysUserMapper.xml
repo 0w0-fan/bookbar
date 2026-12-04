@@ -42,4 +42,29 @@
         VALUES (#{username}, #{password}, #{nickname}, #{email}, #{role}, #{status}, NOW())
     </insert>
 
+
+    <!-- ==================== 后台管理 ==================== -->
+    <!-- 后台用户列表：只选必要列，不查 password（后台不需要哈希，少查即少泄露） -->
+    <select id="adminSearch" resultType="SysUser">
+        SELECT id, username, nickname, email, role, status, create_time
+        FROM sys_user
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (username LIKE CONCAT('%', #{keyword}, '%')
+                     OR nickname LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+        </where>
+        ORDER BY id ASC
+    </select>
+
+    <update id="updateRoleAndStatus">
+        UPDATE sys_user
+        SET role = #{role}, status = #{status}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM sys_user WHERE id = #{id}
+    </delete>
+
 </mapper>

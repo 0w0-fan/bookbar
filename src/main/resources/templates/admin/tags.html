@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>标签管理 · 书吧后台</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+</head>
+<body>
+<div th:replace="~{fragments/nav :: nav}"></div>
+
+<div class="admin-wrap">
+    <div th:replace="~{admin/layout :: sidebar('tags')}"></div>
+
+    <main class="admin-main">
+        <div class="admin-head"><h2>标签管理</h2></div>
+        <div th:replace="~{admin/layout :: flash}"></div>
+
+        <form class="filter-bar" th:action="@{/admin/tags}" method="post">
+            <input type="text" name="name" required maxlength="50" placeholder="新标签名称">
+            <button type="submit" class="btn-primary">新增标签</button>
+        </form>
+
+        <table class="data-table">
+            <thead><tr><th>ID</th><th>名称</th><th>操作</th></tr></thead>
+            <tbody>
+            <tr th:each="t : ${tags}">
+                <td th:text="${t.id}">1</td>
+                <td>
+                    <form th:action="@{/admin/tags/{id}(id=${t.id})}" method="post" class="inline-form">
+                        <input type="hidden" name="_method" value="put">
+                        <input type="text" name="name" th:value="${t.name}" required maxlength="50" class="inp-sm">
+                        <button type="submit" class="btn-ghost btn-sm">保存</button>
+                    </form>
+                </td>
+                <td class="ops">
+                    <form th:replace="~{admin/layout :: deleteForm(
+                            '/admin/tags/' + ${t.id}, '', '')}"></form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+        <p class="hint">删除标签会同时解除它与书籍的关联，书籍本身不受影响。</p>
+    </main>
+</div>
+</body>
+</html>

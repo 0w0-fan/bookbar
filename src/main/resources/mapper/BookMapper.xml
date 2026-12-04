@@ -118,4 +118,75 @@
                      + FLOOR(b.heat / 2)
     </update>
 
+
+    <!-- ==================== 后台管理（阶段 5）==================== -->
+    <sql id="adminBookColumns">
+        b.id, b.title, b.title_simple, b.author, b.cover_url, b.intro,
+        b.word_count, b.chapter_count, b.status, b.heat, b.category_id,
+        b.source_url, b.create_time,
+        c.name AS category_name
+    </sql>
+
+    <!--
+      后台列表：不过滤 status（要能看到草稿/下架），并可按 status 精确筛选。
+      这是与前台 search 的核心区别，不能复用同一个 SQL。
+    -->
+    <select id="adminSearch" resultMap="bookVOMap">
+        SELECT <include refid="adminBookColumns"/>
+        FROM book b
+        LEFT JOIN book_category c ON c.id = b.category_id
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (b.title LIKE CONCAT('%', #{keyword}, '%')
+                     OR b.title_simple LIKE CONCAT('%', #{keyword}, '%')
+                     OR b.author LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="categoryId != null">
+                AND b.category_id = #{categoryId}
+            </if>
+            <if test="status != null">
+                AND b.status = #{status}
+            </if>
+        </where>
+        ORDER BY b.id DESC
+    </select>
+
+    <select id="findEntityById" resultType="com.bookbar.pojo.Book">
+        SELECT id, title, title_simple, author, cover_url, intro,
+               word_count, chapter_count, status, heat, category_id,
+               source_url, create_time
+        FROM book WHERE id = #{id}
+    </select>
+
+    <insert id="insert" parameterType="com.bookbar.pojo.Book" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO book (title, title_simple, author, cover_url, intro,
+                          word_count, chapter_count, status, heat, category_id,
+                          source_url, create_time)
+        VALUES (#{title}, #{titleSimple}, #{author}, #{coverUrl}, #{intro},
+                #{wordCount}, #{chapterCount}, #{status}, #{heat}, #{categoryId},
+                #{sourceUrl}, NOW())
+    </insert>
+
+    <update id="update" parameterType="com.bookbar.pojo.Book">
+        UPDATE book
+        <set>
+            <if test="title != null">title = #{title},</if>
+            <if test="titleSimple != null">title_simple = #{titleSimple},</if>
+            <if test="author != null">author = #{author},</if>
+            <if test="coverUrl != null">cover_url = #{coverUrl},</if>
+            <if test="intro != null">intro = #{intro},</if>
+            <if test="wordCount != null">word_count = #{wordCount},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="categoryId != null">category_id = #{categoryId},</if>
+            <if test="sourceUrl != null">source_url = #{sourceUrl},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <!-- 级联：book_chapter / bookshelf / reading_progress / book_comment /
+         book_tag_rel 均由外键 ON DELETE CASCADE 自动清理，无需在此手写五条 DELETE -->
+    <delete id="deleteById">
+        DELETE FROM book WHERE id = #{id}
+    </delete>
+
 </mapper>

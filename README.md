@@ -154,7 +154,41 @@ java -jar target\bookbar-1.0.0.jar --spring.profiles.active=prod
 
 ---
 
-## 7. 目录结构
+## 7. 后台管理（阶段 5）
+
+| 模块 | 路径 | 功能 |
+|---|---|---|
+| 书籍 | `/admin/books` | 列表（关键词/分类/状态三条件 + 分页）、新增、编辑、删除 |
+| 章节 | `/admin/books/{id}/chapters` | 按书查看、新增、编辑、删除 |
+| 用户 | `/admin/users` | 列表、改角色与状态、删除 |
+| 分类 | `/admin/categories` | 行内增删改 |
+| 标签 | `/admin/tags` | 行内增删改 |
+| 书评 | `/admin/comments` | 列表、搜索、删除 |
+
+**三个要点**
+
+- **删除二次确认**：所有删除共用一个表单片段，统一带
+  `onsubmit="return confirm('确认删除？此操作不可撤销。')"`。
+  文案写死不拼变量——Thymeleaf 3 禁止把字符串变量输出到事件属性，否则直接抛
+  `Only variable expressions returning numbers or booleans are allowed in this context`。
+- **编辑回显**：新增与编辑共用 `admin/book-form.html`，
+  靠 `mode` 切换提交地址与 `_method`；编辑时表单各字段由后端实体回填。
+- **RESTful 方法**：HTML 表单只能发 GET/POST，
+  通过 `spring.mvc.hiddenmethod.filter.enabled=true` + 隐藏域 `_method`
+  转换成 PUT / DELETE，URL 保持 REST 风格。
+
+**后台自身的安全约束**
+
+- 整类挂在 `/admin/**` 下，由 `SecurityConfig` 的 `hasRole("ADMIN")` 统一拦截，
+  方法内不重复判权（判权只写一处，避免遗漏）。
+- 管理员**不能改自己的角色/状态、不能删除自己**，否则一次误操作就会把自己锁在后台外。
+- 用户列表**不查 password 字段**，邮箱按 `ab***@域名` 脱敏展示。
+- 删除书籍时，章节 / 书架 / 阅读进度 / 书评 / 标签关联五张表由外键
+  `ON DELETE CASCADE` 级联清理，不需要在 Service 里手写五条 DELETE。
+
+---
+
+## 8. 目录结构
 
 ```
 bookbar/
@@ -178,7 +212,7 @@ bookbar/
 
 ---
 
-## 8. 数据来源与合规
+## 9. 数据来源与合规
 
 - 数据源：**中文维基文库**（https://zh.wikisource.org），**仅公有领域作品**（作者逝世逾 50 年）。
 - 遵守 robot policy：走代理、**1 请求/秒**、并发 1、可识别 User-Agent。
@@ -187,7 +221,7 @@ bookbar/
 
 ---
 
-## 9. Git 提交规范
+## 10. Git 提交规范
 
 提交信息采用 `type(scope): 描述` 形式，例如：
 

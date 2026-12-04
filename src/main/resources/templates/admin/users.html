@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>用户管理 · 书吧后台</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+</head>
+<body>
+<div th:replace="~{fragments/nav :: nav}"></div>
+
+<div class="admin-wrap">
+    <div th:replace="~{admin/layout :: sidebar('users')}"></div>
+
+    <main class="admin-main">
+        <div class="admin-head">
+            <h2>用户管理</h2>
+        </div>
+
+        <div th:replace="~{admin/layout :: flash}"></div>
+
+        <form class="filter-bar" th:action="@{/admin/users}" method="get">
+            <input type="text" name="keyword" th:value="${keyword}" placeholder="用户名 / 昵称">
+            <button type="submit" class="btn-primary">搜索</button>
+            <a class="btn-ghost" th:href="@{/admin/users}">重置</a>
+        </form>
+
+        <p class="hint">
+            共 <b th:text="${total}">0</b> 人。
+            密码以 BCrypt 哈希存储，后台不显示、也无法还原明文；
+            邮箱按脱敏规则展示。
+        </p>
+
+        <table class="data-table">
+            <thead>
+            <tr><th>ID</th><th>用户名</th><th>昵称</th><th>邮箱</th><th>角色 / 状态</th><th>操作</th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="u : ${users}">
+                <td th:text="${u.id}">1</td>
+                <td th:text="${u.username}">admin</td>
+                <td th:text="${u.nickname}">昵称</td>
+                <td>
+                    <!--
+                      邮箱脱敏：首 2 位 + *** + @域名。
+                      注意整段必须写在<b>同一个</b> ${...} 里，
+                      写成 "${a} + 'x' + ${b}" 这种嵌套会在解析时抛
+                      Exception evaluating SpringEL expression。
+                    -->
+                    <span th:if="${u.email != null and #strings.contains(u.email,'@')}"
+                          th:text="${#strings.substring(u.email,0,2)
+                                  + '***'
+                                  + #strings.substring(u.email, #strings.indexOf(u.email,'@'))}">ab***@x.com</span>
+                    <span th:if="${u.email != null and !#strings.contains(u.email,'@')}"
+                          th:text="${u.email}">邮箱</span>
+                    <span th:if="${u.email == null}" class="muted">—</span>
+                </td>
+                <td>
+                    <!-- 改角色与状态：同一表单提交 PUT -->
+                    <form th:action="@{/admin/users/{id}(id=${u.id})}" method="post" class="inline-form">
+                        <input type="hidden" name="_method" value="put">
+                        <select name="role" class="sel-sm">
+                            <option value="USER" th:selected="${u.role == 'USER'}">USER</option>
+                            <option value="VIP"  th:selected="${u.role == 'VIP'}">VIP</option>
+                            <option value="ADMIN" th:selected="${u.role == 'ADMIN'}">ADMIN</option>
+                        </select>
+                        <select name="status" class="sel-sm">
+                            <option value="1" th:selected="${u.status == 1}">正常</option>
+                            <option value="0" th:selected="${u.status == 0}">禁用</option>
+                        </select>
+                        <button type="submit" class="btn-ghost btn-sm"
+                                th:disabled="${u.id == currentUserId}">保存</button>
+                    </form>
+                    <span class="muted" th:if="${u.id == currentUserId}">（当前登录账号）</span>
+                </td>
+                <td class="ops">
+                    <form th:replace="~{admin/layout :: deleteForm(
+                            '/admin/users/' + ${u.id}, '', '')}"
+                          th:if="${u.id != currentUserId}"></form>
+                    <span class="muted" th:if="${u.id == currentUserId}">不可删除自己</span>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+
+        <div class="pager" th:if="${pages > 1}">
+            <a th:if="${pageNum > 1}" th:href="@{/admin/users(pageNum=${pageNum-1}, keyword=${keyword})}">上一页</a>
+            <span class="pager-info">第 <b th:text="${pageNum}">1</b> / <b th:text="${pages}">1</b> 页</span>
+            <a th:if="${pageNum < pages}" th:href="@{/admin/users(pageNum=${pageNum+1}, keyword=${keyword})}">下一页</a>
+        </div>
+    </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>分类管理 · 书吧后台</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+</head>
+<body>
+<div th:replace="~{fragments/nav :: nav}"></div>
+
+<div class="admin-wrap">
+    <div th:replace="~{admin/layout :: sidebar('categories')}"></div>
+
+    <main class="admin-main">
+        <div class="admin-head"><h2>分类管理</h2></div>
+        <div th:replace="~{admin/layout :: flash}"></div>
+
+        <!-- 新增 -->
+        <form class="filter-bar" th:action="@{/admin/categories}" method="post">
+            <input type="text" name="name" required maxlength="50" placeholder="新分类名称">
+            <input type="number" name="sortOrder" value="0" min="0" class="sel-sm" title="排序值，越小越前">
+            <button type="submit" class="btn-primary">新增分类</button>
+        </form>
+
+        <table class="data-table">
+            <thead><tr><th>ID</th><th>名称</th><th>排序</th><th>操作</th></tr></thead>
+            <tbody>
+            <tr th:each="c : ${categories}">
+                <td th:text="${c.id}">1</td>
+                <td>
+                    <!-- 行内编辑：直接改名字与排序，提交 PUT -->
+                    <form th:action="@{/admin/categories/{id}(id=${c.id})}" method="post" class="inline-form">
+                        <input type="hidden" name="_method" value="put">
+                        <input type="text" name="name" th:value="${c.name}" required maxlength="50" class="inp-sm">
+                        <input type="number" name="sortOrder" th:value="${c.sortOrder}" min="0" class="sel-sm">
+                        <button type="submit" class="btn-ghost btn-sm">保存</button>
+                    </form>
+                </td>
+                <td th:text="${c.sortOrder}">0</td>
+                <td class="ops">
+                    <form th:replace="~{admin/layout :: deleteForm(
+                            '/admin/categories/' + ${c.id}, '', '')}"></form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+        <p class="hint">删除分类不会删除书籍：该分类下的书会变成「未分类」（外键 ON DELETE SET NULL）。</p>
+    </main>
+</div>
+</body>
+</html>

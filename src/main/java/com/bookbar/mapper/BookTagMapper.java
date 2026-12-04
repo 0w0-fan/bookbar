@@ -12,4 +12,13 @@ public interface BookTagMapper {
 
     /** 某本书的标签。 */
     List<BookTag> findByBookId(Integer bookId);
+
+    // ==================== 后台管理 ====================
+    BookTag findById(Integer id);
+
+    int insert(BookTag tag);
+
+    int update(BookTag tag);
+
+    int deleteById(Integer id);
 }

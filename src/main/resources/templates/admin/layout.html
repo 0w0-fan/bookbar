@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- 后台公共侧栏：当前模块高亮由各页面传入的 active 参数决定 -->
+<div th:fragment="sidebar(active)" class="admin-side">
+    <p class="admin-title">后台管理</p>
+    <a th:href="@{/admin/books}"     th:classappend="${active=='books'} ? 'on'">书籍管理</a>
+    <a th:href="@{/admin/users}"     th:classappend="${active=='users'} ? 'on'">用户管理</a>
+    <a th:href="@{/admin/categories}" th:classappend="${active=='categories'} ? 'on'">分类管理</a>
+    <a th:href="@{/admin/tags}"      th:classappend="${active=='tags'} ? 'on'">标签管理</a>
+    <a th:href="@{/admin/comments}"  th:classappend="${active=='comments'} ? 'on'">书评管理</a>
+    <hr>
+    <a th:href="@{/}">← 返回前台</a>
+</div>
+
+<!-- 闪存消息：POST 后重定向带来的提示 -->
+<div th:fragment="flash" class="admin-flash">
+    <div class="alert alert-ok" th:if="${msg}" th:text="${msg}">成功</div>
+    <div class="alert alert-error" th:if="${error}" th:text="${error}">失败</div>
+</div>
+
+<!--
+  删除表单片段：所有后台删除统一走这里，统一带二次确认。
+
+  注意：这里<b>故意</b>把确认文案写死，不用 th:onsubmit 拼变量。
+  Thymeleaf 3 出于 XSS 防护，禁止把 String 变量输出到事件属性
+  （onload/onsubmit 等），否则直接抛：
+    Only variable expressions returning numbers or booleans are allowed in this context
+  写死文案既满足「删除有二次确认」，也避免了把书名拼进 JS 字符串带来的注入面。
+
+  参数：actionUrl 提交地址；extraName/extraValue 需要额外带上的隐藏字段（可为空串）
+-->
+<form th:fragment="deleteForm(actionUrl, extraName, extraValue)"
+      th:action="@{${actionUrl}}" method="post" class="inline-form"
+      onsubmit="return confirm('确认删除？此操作不可撤销。')">
+    <input type="hidden" name="_method" value="delete">
+    <input type="hidden" th:if="${extraName != null and extraName != ''}"
+           th:name="${extraName}" th:value="${extraValue}">
+    <button type="submit" class="btn-danger">删除</button>
+</form>
+</body>
+</html>

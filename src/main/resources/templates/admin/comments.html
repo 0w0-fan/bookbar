@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>书评管理 · 书吧后台</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+</head>
+<body>
+<div th:replace="~{fragments/nav :: nav}"></div>
+
+<div class="admin-wrap">
+    <div th:replace="~{admin/layout :: sidebar('comments')}"></div>
+
+    <main class="admin-main">
+        <div class="admin-head"><h2>书评管理</h2></div>
+        <div th:replace="~{admin/layout :: flash}"></div>
+
+        <form class="filter-bar" th:action="@{/admin/comments}" method="get">
+            <input type="text" name="keyword" th:value="${keyword}" placeholder="内容 / 评论人 / 书名">
+            <button type="submit" class="btn-primary">搜索</button>
+            <a class="btn-ghost" th:href="@{/admin/comments}">重置</a>
+        </form>
+
+        <p class="hint">共 <b th:text="${total}">0</b> 条。书评为「先发后显」，此页用于事后清理违规内容。</p>
+
+        <table class="data-table">
+            <thead><tr><th>ID</th><th>书名</th><th>评论人</th><th>内容</th><th>时间</th><th>操作</th></tr></thead>
+            <tbody>
+            <tr th:each="c : ${comments}">
+                <td th:text="${c.id}">1</td>
+                <td>
+                    <a th:href="@{/books/{id}(id=${c.bookId})}" target="_blank"
+                       th:text="${c.bookTitle}">书名</a>
+                </td>
+                <td th:text="${c.nickname}">昵称</td>
+                <td class="cell-wrap" th:text="${c.content}">内容</td>
+                <td th:text="${#dates.format(c.createTime,'MM-dd HH:mm')}">时间</td>
+                <td class="ops">
+                    <form th:replace="~{admin/layout :: deleteForm(
+                            '/admin/comments/' + ${c.id}, '', '')}"></form>
+                </td>
+            </tr>
+            <tr th:if="${comments.isEmpty()}">
+                <td colspan="6" class="empty-cell">还没有书评</td>
+            </tr>
+            </tbody>
+        </table>
+
+        <div class="pager" th:if="${pages > 1}">
+            <a th:if="${pageNum > 1}" th:href="@{/admin/comments(pageNum=${pageNum-1}, keyword=${keyword})}">上一页</a>
+            <span class="pager-info">第 <b th:text="${pageNum}">1</b> / <b th:text="${pages}">1</b> 页</span>
+            <a th:if="${pageNum < pages}" th:href="@{/admin/comments(pageNum=${pageNum+1}, keyword=${keyword})}">下一页</a>
+        </div>
+    </main>
+</div>
+</body>
+</html>

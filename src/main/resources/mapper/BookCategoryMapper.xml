@@ -7,4 +7,23 @@
         SELECT id, name, sort_order FROM book_category ORDER BY sort_order ASC, id ASC
     </select>
 
+
+    <!-- ==================== 后台管理 ==================== -->
+    <select id="findById" resultType="BookCategory">
+        SELECT id, name, sort_order FROM book_category WHERE id = #{id}
+    </select>
+
+    <insert id="insert" parameterType="BookCategory" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO book_category (name, sort_order) VALUES (#{name}, #{sortOrder})
+    </insert>
+
+    <update id="update" parameterType="BookCategory">
+        UPDATE book_category SET name = #{name}, sort_order = #{sortOrder} WHERE id = #{id}
+    </update>
+
+    <!-- 分类被删时书籍的 category_id 置 NULL（外键 ON DELETE SET NULL），书不会跟着没 -->
+    <delete id="deleteById">
+        DELETE FROM book_category WHERE id = #{id}
+    </delete>
+
 </mapper>

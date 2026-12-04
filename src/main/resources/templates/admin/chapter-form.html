@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${mode == 'create'} ? '新增章节' : '编辑章节'">章节表单</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+</head>
+<body>
+<div th:replace="~{fragments/nav :: nav}"></div>
+
+<div class="admin-wrap">
+    <div th:replace="~{admin/layout :: sidebar('books')}"></div>
+
+    <main class="admin-main">
+        <div class="admin-head">
+            <h2 th:text="(${mode == 'create'} ? '新增章节 · ' : '编辑章节 · ') + ${book.titleSimple}">章节表单</h2>
+            <a class="btn-ghost" th:href="@{/admin/books/{id}/chapters(id=${book.id})}">← 返回章节列表</a>
+        </div>
+
+        <div th:replace="~{admin/layout :: flash}"></div>
+
+        <form class="form-grid"
+              th:action="${mode == 'create'} ? @{/admin/chapters} : @{/admin/chapters/{id}(id=${chapter.id})}"
+              method="post">
+            <input type="hidden" name="_method" value="put" th:if="${mode == 'edit'}">
+            <input type="hidden" name="bookId" th:value="${book.id}">
+
+            <label>
+                <span>章节序号</span>
+                <input type="number" name="chapterNo" min="1" th:value="${chapter.chapterNo}"
+                       placeholder="留空自动取最大序号 +1">
+            </label>
+
+            <label>
+                <span>卷名（可空）</span>
+                <input type="text" name="volume" maxlength="100" th:value="${chapter.volume}">
+            </label>
+
+            <label class="full">
+                <span>章节标题 <em>*</em></span>
+                <input type="text" name="title" required maxlength="200"
+                       th:value="${chapter.title}" placeholder="如：第一回 甄士隱夢幻識通靈">
+            </label>
+
+            <label class="full">
+                <span>正文</span>
+                <textarea name="content" rows="18" class="mono"
+                          th:text="${chapter.content}"></textarea>
+            </label>
+            <p class="hint full">
+                字数由正文自动统计，不需要手填。编辑时若清空正文，则该章正文变为空。
+            </p>
+
+            <div class="form-actions full">
+                <button type="submit" class="btn-primary"
+                        th:text="${mode == 'create'} ? '新增' : '保存修改'">保存</button>
+                <a class="btn-ghost" th:href="@{/admin/books/{id}/chapters(id=${book.id})}">取消</a>
+            </div>
+        </form>
+    </main>
+</div>
+</body>
+</html>

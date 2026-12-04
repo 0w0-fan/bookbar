@@ -15,4 +15,22 @@
         ORDER BY t.id ASC
     </select>
 
+
+    <!-- ==================== 后台管理 ==================== -->
+    <select id="findById" resultType="BookTag">
+        SELECT id, name FROM book_tag WHERE id = #{id}
+    </select>
+
+    <insert id="insert" parameterType="BookTag" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO book_tag (name) VALUES (#{name})
+    </insert>
+
+    <update id="update" parameterType="BookTag">
+        UPDATE book_tag SET name = #{name} WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM book_tag WHERE id = #{id}
+    </delete>
+
 </mapper>

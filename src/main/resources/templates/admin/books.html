@@ -1,31 +1,88 @@
 <!DOCTYPE html>
-<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org"
-      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>后台 · 书籍管理</title>
+    <title>书籍管理 · 书吧后台</title>
     <link rel="stylesheet" th:href="@{/css/main.css}">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
 </head>
 <body>
 <div th:replace="~{fragments/nav :: nav}"></div>
 
-<div class="container">
-    <h2>后台 · 书籍管理</h2>
-    <p class="subtitle">
-        阶段 3 占位页：本页仅用于验证「未登录跳登录 / 普通用户 403 / 管理员 200」三条权限判据，
-        完整的增删改查在阶段 5 实现。
-    </p>
+<div class="admin-wrap">
+    <div th:replace="~{admin/layout :: sidebar('books')}"></div>
 
-    <div class="status-card">
-        <table>
-            <tr><th>当前登录用户</th><td th:text="${loginName}">-</td></tr>
-            <tr><th>角色</th><td th:text="${loginRole}">-</td></tr>
-            <tr><th>权限校验</th><td>已通过 <code>hasRole('ADMIN')</code> 拦截</td></tr>
+    <main class="admin-main">
+        <div class="admin-head">
+            <h2>书籍管理</h2>
+            <a class="btn-primary" th:href="@{/admin/books/new}">+ 新增书籍</a>
+        </div>
+
+        <div th:replace="~{admin/layout :: flash}"></div>
+
+        <!-- 筛选：关键词 / 分类 / 状态 三条件可组合 -->
+        <form class="filter-bar" th:action="@{/admin/books}" method="get">
+            <input type="text" name="keyword" th:value="${keyword}" placeholder="书名 / 作者">
+            <select name="categoryId">
+                <option value="">全部分类</option>
+                <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}"
+                        th:selected="${categoryId != null and categoryId == c.id}">分类</option>
+            </select>
+            <select name="status">
+                <option value="">全部状态</option>
+                <option value="0" th:selected="${status != null and status == 0}">0 下架/草稿</option>
+                <option value="1" th:selected="${status != null and status == 1}">1 连载</option>
+                <option value="2" th:selected="${status != null and status == 2}">2 完结</option>
+            </select>
+            <button type="submit" class="btn-primary">筛选</button>
+            <a class="btn-ghost" th:href="@{/admin/books}">重置</a>
+        </form>
+
+        <p class="hint">共 <b th:text="${total}">0</b> 本，第 <b th:text="${pageNum}">1</b> / <b th:text="${pages}">1</b> 页</p>
+
+        <table class="data-table">
+            <thead>
+            <tr>
+                <th>ID</th><th>书名</th><th>作者</th><th>分类</th>
+                <th>章节</th><th>字数</th><th>状态</th><th>操作</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="b : ${books}">
+                <td th:text="${b.id}">1</td>
+                <td>
+                    <a th:href="@{/books/{id}(id=${b.id})}" target="_blank"
+                       th:text="${b.titleSimple}">书名</a>
+                    <span class="cell-sub" th:if="${b.title != b.titleSimple}"
+                          th:text="${b.title}">繁体</span>
+                </td>
+                <td th:text="${b.author}">作者</td>
+                <td th:text="${b.categoryName} ?: '未分类'">分类</td>
+                <td>
+                    <a th:href="@{/admin/books/{id}/chapters(id=${b.id})}"
+                       th:text="${b.chapterCount}">0</a>
+                </td>
+                <td th:text="${b.wordCount}">0</td>
+                <td>
+                    <span class="badge" th:classappend="'st' + ${b.status}"
+                          th:text="${b.status == 0 ? '下架' : (b.status == 1 ? '连载' : '完结')}">状态</span>
+                </td>
+                <td class="ops">
+                    <a class="btn-ghost btn-sm" th:href="@{/admin/books/{id}/edit(id=${b.id})}">编辑</a>
+                    <a class="btn-ghost btn-sm" th:href="@{/admin/books/{id}/chapters(id=${b.id})}">章节</a>
+                    <form th:replace="~{admin/layout :: deleteForm(
+                            '/admin/books/' + ${b.id}, '', '')}"></form>
+                </td>
+            </tr>
+            <tr th:if="${books.isEmpty()}">
+                <td colspan="8" class="empty-cell">没有匹配的书籍</td>
+            </tr>
+            </tbody>
         </table>
-    </div>
 
-    <p class="hint"><a th:href="@{/}">← 返回首页</a></p>
+        <div th:replace="~{fragments/pager :: booksPager(${pageNum}, ${pages}, ${keyword}, ${categoryId}, null, null)}"></div>
+    </main>
 </div>
 </body>
 </html>

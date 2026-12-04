@@ -23,4 +23,8 @@ public interface BookCommentMapper {
 
     /** 某本书的书评数。 */
     int countByBookId(@Param("bookId") Integer bookId);
+
+    // ==================== 后台管理 ====================
+    /** 全站书评（联表取昵称与书名），后台审核用。 */
+    List<CommentVO> adminList(@Param("keyword") String keyword);
 }

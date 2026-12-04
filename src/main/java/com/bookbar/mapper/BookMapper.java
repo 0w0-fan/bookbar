@@ -44,6 +44,28 @@ public interface BookMapper {
     /** 阅读一次，热度 +1。 */
     int increaseHeat(@Param("id") Integer id);
 
+    // ==================== 后台管理（阶段 5）====================
+
+    /**
+     * 后台列表：与前台 search 的区别是 <b>不过滤下架书</b>，
+     * 且可以按 status 精确筛选（后台要能看到草稿/下架的书）。
+     */
+    List<BookVO> adminSearch(@Param("keyword") String keyword,
+                             @Param("categoryId") Integer categoryId,
+                             @Param("status") Integer status);
+
+    /** 后台编辑回显：查原始实体（含 status，含繁体 title）。 */
+    com.bookbar.pojo.Book findEntityById(@Param("id") Integer id);
+
+    /** 新增书籍，回填主键。 */
+    int insert(com.bookbar.pojo.Book book);
+
+    /** 修改书籍。 */
+    int update(com.bookbar.pojo.Book book);
+
+    /** 删除书籍（章节/书架/进度/书评/标签关联由外键 ON DELETE CASCADE 清理）。 */
+    int deleteById(@Param("id") Integer id);
+
     /** 重算热度：定时任务用（阶段 6 的 @Scheduled），按书架收藏数加权。 */
     int recalcHeat();
 }

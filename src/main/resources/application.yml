@@ -44,6 +44,12 @@ spring:
     multipart:
       max-file-size: 10MB
       max-request-size: 20MB
+  mvc:
+    hiddenmethod:
+      filter:
+        # 开启 _method 隐藏域：HTML 表单只能发 GET/POST，
+        # 靠它才能以 PUT / DELETE 提交到 RESTful 风格的 URL
+        enabled: true
 
   # ---------------- 数据源（Druid） ----------------
   datasource:

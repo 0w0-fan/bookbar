@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${mode == 'create'} ? '新增书籍 · 后台' : '编辑书籍 · 后台'">书籍表单</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+</head>
+<body>
+<div th:replace="~{fragments/nav :: nav}"></div>
+
+<div class="admin-wrap">
+    <div th:replace="~{admin/layout :: sidebar('books')}"></div>
+
+    <main class="admin-main">
+        <div class="admin-head">
+            <h2 th:text="${mode == 'create'} ? '新增书籍' : '编辑书籍'">书籍表单</h2>
+            <a class="btn-ghost" th:href="@{/admin/books}">← 返回列表</a>
+        </div>
+
+        <div th:replace="~{admin/layout :: flash}"></div>
+
+        <!--
+          新增走 POST /admin/books；编辑走 PUT /admin/books/{id}（靠隐藏域 _method=put）。
+          HTML 表单只支持 GET/POST，RESTful 的 PUT/DELETE 靠 HiddenHttpMethodFilter 转换。
+        -->
+        <form class="form-grid"
+              th:action="${mode == 'create'} ? @{/admin/books} : @{/admin/books/{id}(id=${book.id})}"
+              method="post">
+            <input type="hidden" name="_method" value="put" th:if="${mode == 'edit'}">
+
+            <label>
+                <span>书名（繁体原文） <em>*</em></span>
+                <input type="text" name="title" required maxlength="200"
+                       th:value="${book.title}" placeholder="如：紅樓夢">
+            </label>
+
+            <label>
+                <span>书名（简体，用于搜索展示）</span>
+                <input type="text" name="titleSimple" maxlength="200"
+                       th:value="${book.titleSimple}" placeholder="如：红楼梦；留空则与繁体相同">
+            </label>
+
+            <label>
+                <span>作者</span>
+                <input type="text" name="author" maxlength="100"
+                       th:value="${book.author}" placeholder="如：曹雪芹">
+            </label>
+
+            <label>
+                <span>分类</span>
+                <select name="categoryId">
+                    <option value="">未分类</option>
+                    <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}"
+                            th:selected="${book.categoryId != null and book.categoryId == c.id}">分类</option>
+                </select>
+            </label>
+
+            <label>
+                <span>状态</span>
+                <select name="status">
+                    <option value="0" th:selected="${book.status != null and book.status == 0}">0 下架 / 草稿</option>
+                    <option value="1" th:selected="${book.status == null or book.status == 1}">1 连载</option>
+                    <option value="2" th:selected="${book.status != null and book.status == 2}">2 完结</option>
+                </select>
+            </label>
+
+            <label>
+                <span>字数</span>
+                <input type="number" name="wordCount" min="0" th:value="${book.wordCount}">
+            </label>
+
+            <label class="full">
+                <span>封面地址（留空则用 CSS 生成占位封面）</span>
+                <input type="text" name="coverUrl" maxlength="500" th:value="${book.coverUrl}">
+            </label>
+
+            <label class="full">
+                <span>数据来源</span>
+                <input type="text" name="sourceUrl" maxlength="500" th:value="${book.sourceUrl}"
+                       placeholder="https://zh.wikisource.org/wiki/...">
+            </label>
+
+            <label class="full">
+                <span>内容简介</span>
+                <textarea name="intro" rows="6" th:text="${book.intro}"></textarea>
+            </label>
+
+            <div class="form-actions full">
+                <button type="submit" class="btn-primary"
+                        th:text="${mode == 'create'} ? '新增' : '保存修改'">保存</button>
+                <a class="btn-ghost" th:href="@{/admin/books}">取消</a>
+            </div>
+        </form>
+    </main>
+</div>
+</body>
+</html>

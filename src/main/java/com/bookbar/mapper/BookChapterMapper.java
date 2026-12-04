@@ -31,4 +31,16 @@ public interface BookChapterMapper {
 
     /** 该书章节总数。 */
     int countByBookId(@Param("bookId") Integer bookId);
+
+    // ==================== 后台管理 ====================
+    /** 新增章节。 */
+    int insert(BookChapter chapter);
+
+    /** 修改章节（content 为 null 时不覆盖正文）。 */
+    int update(BookChapter chapter);
+
+    int deleteById(@Param("id") Integer id);
+
+    /** 某书最大章节序号（新增章节时自增用）。 */
+    Integer maxChapterNo(@Param("bookId") Integer bookId);
 }

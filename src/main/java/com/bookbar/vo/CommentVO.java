@@ -27,6 +27,9 @@ public class CommentVO implements Serializable {
     /** 评论人用户名（用于判断「本人可删」） */
     private String username;
 
+    /** 书名（后台书评列表用，join book 得到） */
+    private String bookTitle;
+
     /** 脱敏后的邮箱，形如 ab***@example.com */
     public String getMaskedEmail() {
         return null; // 书评列表不展示邮箱，保留方法位以便后台复用

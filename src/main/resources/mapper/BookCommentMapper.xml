@@ -31,4 +31,24 @@
         SELECT COUNT(*) FROM book_comment WHERE book_id = #{bookId}
     </select>
 
+
+    <!-- ==================== 后台管理 ==================== -->
+    <!-- 全站书评：联表带出评论人与书名，后台一眼能看出是「谁在哪本书下」 -->
+    <select id="adminList" resultType="com.bookbar.vo.CommentVO">
+        SELECT cm.id, cm.user_id, cm.book_id, cm.content, cm.create_time,
+               u.nickname, u.username,
+               b.title_simple AS bookTitle
+        FROM book_comment cm
+        JOIN sys_user u ON u.id = cm.user_id
+        JOIN book b ON b.id = cm.book_id
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (cm.content LIKE CONCAT('%', #{keyword}, '%')
+                     OR u.nickname LIKE CONCAT('%', #{keyword}, '%')
+                     OR b.title_simple LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+        </where>
+        ORDER BY cm.create_time DESC, cm.id DESC
+    </select>
+
 </mapper>

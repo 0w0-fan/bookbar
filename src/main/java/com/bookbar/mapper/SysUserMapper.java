@@ -24,6 +24,17 @@ public interface SysUserMapper {
     /** 新增用户，回填自增主键。 */
     int insert(SysUser user);
 
-    /** 用户列表（后台用，阶段 5 起用）。 */
+    /** 用户列表（后台用）。 */
     List<SysUser> findAll();
+
+    // ==================== 后台管理 ====================
+    /** 按关键词分页查询用户（用户名/昵称模糊）。 */
+    List<SysUser> adminSearch(@Param("keyword") String keyword);
+
+    /** 改角色与状态（管理员不能改自己的角色，Service 层拦）。 */
+    int updateRoleAndStatus(@Param("id") Integer id,
+                            @Param("role") String role,
+                            @Param("status") Integer status);
+
+    int deleteById(@Param("id") Integer id);
 }

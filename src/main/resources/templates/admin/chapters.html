@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="'章节管理 · ' + ${book.titleSimple}">章节管理</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+</head>
+<body>
+<div th:replace="~{fragments/nav :: nav}"></div>
+
+<div class="admin-wrap">
+    <div th:replace="~{admin/layout :: sidebar('books')}"></div>
+
+    <main class="admin-main">
+        <div class="admin-head">
+            <h2 th:text="'章节管理 · ' + ${book.titleSimple}">章节管理</h2>
+            <div>
+                <a class="btn-primary" th:href="@{/admin/chapters/new(bookId=${book.id})}">+ 新增章节</a>
+                <a class="btn-ghost" th:href="@{/admin/books}">← 返回列表</a>
+            </div>
+        </div>
+
+        <div th:replace="~{admin/layout :: flash}"></div>
+
+        <p class="hint">
+            共 <b th:text="${#lists.size(chapters)}">0</b> 章。
+            删除章节会同步清空读者的阅读进度指向（数据库外键 ON DELETE SET NULL）。
+        </p>
+
+        <table class="data-table">
+            <thead>
+            <tr><th>序号</th><th>标题</th><th>字数</th><th>操作</th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="c : ${chapters}">
+                <td th:text="${c.chapterNo}">1</td>
+                <td>
+                    <a th:href="@{/books/{id}/read/{cid}(id=${book.id}, cid=${c.id})}"
+                       target="_blank" th:text="${c.title}">标题</a>
+                </td>
+                <td th:text="${c.wordCount}">0</td>
+                <td class="ops">
+                    <a class="btn-ghost btn-sm"
+                       th:href="@{/admin/chapters/{id}/edit(id=${c.id})}">编辑</a>
+                    <form th:replace="~{admin/layout :: deleteForm(
+                            '/admin/chapters/' + ${c.id}, 'bookId', ${book.id})}"></form>
+                </td>
+            </tr>
+            <tr th:if="${chapters.isEmpty()}">
+                <td colspan="4" class="empty-cell">这本书还没有章节</td>
+            </tr>
+            </tbody>
+        </table>
+    </main>
+</div>
+</body>
+</html>
