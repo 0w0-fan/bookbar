@@ -65,7 +65,32 @@ _handlers = [urllib.request.ProxyHandler({"http": PROXY, "https": PROXY})]
 OPENER = urllib.request.build_opener(*_handlers)
 
 # 3 本完整正文（任务文档 5 阶段 2 建议）
+# 必须保留全文的经典长篇（体量大但阅读价值高，作为"整本书"演示）
 FULLTEXT_BOOKS = ["紅樓夢", "三國演義", "吶喊"]
+
+
+def compute_fulltext_books(cand=None):
+    """
+    正文采集清单：经典长篇 + 所有"短书"。
+
+    只给短书抓正文的原因：长篇动辄七八十万字，几十本加起来会让
+    data 脚本与数据库体积失控；而短书（≤3 万字）几十本合起来
+    才三四十万字，既让读者点得开，又控制体积。
+    """
+    if cand is None:
+        cand = load_json(PATH_CANDIDATES, {})
+
+    picked = list(FULLTEXT_BOOKS)
+    for t, v in cand.items():
+        if v.get("missing"):
+            continue
+        if t in picked:
+            continue
+        # 章回体短篇用估字数，单页短篇用正文汉字数
+        n = v.get("est_word_count") or v.get("body_hanzi") or 0
+        if FULLTEXT_MIN_CHARS <= n <= FULLTEXT_MAX_CHARS:
+            picked.append(t)
+    return picked
 
 # 候选分类 → 数据库分类名（对应 book_category 表 9 个分类）
 CATEGORY_MAP = {
@@ -77,7 +102,24 @@ CATEGORY_MAP = {
     "Category:譴責小說": "谴责",
     "Category:筆記小說": "笔记",
     "Category:科幻小說": "科幻",
+    # 以下为扩充书库新增的分类来源（2026-12-04 追加）
+    "Category:章回小說": "古典长篇",
+    "Category:史書": "史部",
+    "Category:詩集": "诗集",
+    "Category:別集": "别集",
+    "Category:遊記": "游记",
 }
+
+# 分类里混有非书籍条目（会议纪要、单篇论文、碑刻拓片等），按标题特征剔除
+JUNK_TITLE_PAT = re.compile(
+    r"(研討會|研讨会|會議|会议|座談|座谈|演講|演讲|報告書|报告书|"
+    r"學報|学报|期刊|雜誌|杂志|專利|专利|標準|标准|通知|公告)$"
+)
+
+# 正文自动选取的规模上限：只给"短书"抓全文，长篇只存书目，
+# 避免整库正文体积失控（用户 2026-12-04 要求：正文适量、书目尽量多）
+FULLTEXT_MAX_CHARS = 30000
+FULLTEXT_MIN_CHARS = 1000
 
 # 古典长篇：单独校验存在性后并入候选池
 CLASSIC_LONG = ["紅樓夢", "三國演義", "水滸傳", "西遊記", "金瓶梅", "儒林外史",
@@ -511,19 +553,29 @@ def stage_meta():
     cache = load_json(PATH_CANDIDATES, {})
 
     # ① 收集候选（分类 → 数据库分类）
-    cand = {}
+    #    无论有无缓存都要重扫分类：新增分类来源时若直接吃缓存，
+    #    新分类下的书永远进不来。扫分类只有十几个请求，代价可忽略。
+    cand = dict(cache) if cache else {}
     if cache:
-        log("从缓存恢复 %d 条候选" % len(cache))
-        cand = cache
-    else:
-        for cat, label in CATEGORY_MAP.items():
-            members = category_members(cat)
-            log("  %-28s → %-6s %d 本" % (cat, label, len(members)))
-            for t in members:
-                cand.setdefault(t, {"categories": []})
-                if label not in cand[t]["categories"]:
-                    cand[t]["categories"].append(label)
-        save_json(PATH_CANDIDATES, cand)
+        log("从缓存恢复 %d 条候选（仍会重扫分类以纳入新增来源）" % len(cache))
+
+    skipped = []
+    for cat, label in CATEGORY_MAP.items():
+        members = category_members(cat)
+        kept = 0
+        for t in members:
+            # 剔除子页面（如「史記/卷001」）与非书籍条目（会议纪要、学报等）
+            if "/" in t or JUNK_TITLE_PAT.search(t):
+                skipped.append(t)
+                continue
+            cand.setdefault(t, {"categories": []})
+            if label not in cand[t]["categories"]:
+                cand[t]["categories"].append(label)
+            kept += 1
+        log("  %-28s → %-6s 收 %d / 原 %d" % (cat, label, kept, len(members)))
+    if skipped:
+        log("  已剔除子页面与非书条目 %d 个" % len(skipped))
+    save_json(PATH_CANDIDATES, cand)
 
     # ①b 固定候补（不论是否走缓存都要补齐）
     #    CLASSIC_LONG：古典长篇不完全挂在分类下，需单独点名
@@ -592,15 +644,19 @@ def stage_meta():
 # =====================================================================
 # 每个分类的目标数量，合计 50
 QUOTA = {
-    "古典长篇": 7,
-    "白话短篇": 10,
-    "志怪": 6,
-    "武侠": 6,
-    "演义": 4,
-    "神魔": 6,
-    "谴责": 5,
-    "笔记": 4,
-    "科幻": 2,
+    "古典长篇": 25,
+    "白话短篇": 30,
+    "志怪": 25,
+    "武侠": 20,
+    "演义": 10,
+    "神魔": 25,
+    "谴责": 18,
+    "笔记": 15,
+    "科幻": 8,
+    "史部": 25,
+    "诗集": 25,
+    "别集": 8,
+    "游记": 10,
 }
 
 
@@ -760,16 +816,17 @@ def stage_books(cand=None):
             picked.append((cat, t))
         log("  %-8s 取 %2d / 候选 %2d" % (cat, len(chosen), len(cands)))
 
-    if len(picked) < 50:
-        rest = [t for t in pool if t not in used]
-        rest.sort(key=lambda t: -pool[t].get("total_word_count", 0))
-        need = 50 - len(picked)
-        for t in rest[:need]:
-            used.add(t)
-            picked.append((pool[t].get("categories", ["白话短篇"])[0], t))
-        log("  补齐 %d 本" % min(need, len(rest)))
+    # 配额之后仍有剩余候选：全部纳入（书目信息越全越好，正文另行控制）
+    rest = [t for t in pool if t not in used]
+    rest.sort(key=lambda t: -pool[t].get("total_word_count", 0))
+    for t in rest:
+        used.add(t)
+        picked.append((pool[t].get("categories", ["白话短篇"])[0], t))
+    if rest:
+        log("  配额之外补齐 %d 本" % len(rest))
 
-    # 3 本正文书强制入选（否则 chapters.json 里的正文没有对应 book 行）
+    # 正文书强制入选（否则 chapters.json 里的正文没有对应 book 行）
+    ft = set(compute_fulltext_books(cand))
     forced = []
     for t in FULLTEXT_BOOKS:
         if t in pool and t not in used:
@@ -779,7 +836,7 @@ def stage_books(cand=None):
         picked = forced + picked
         log("  强制纳入正文书 %d 本：%s" % (len(forced), "、".join(t for _, t in forced)))
 
-    picked = picked[:50]
+    log("  最终选中 %d 本（其中配正文 %d 本）" % (len(picked), len(ft & set(pool))))
     log("最终选中 %d 本" % len(picked))
 
     # ---------- 转换体检：一次报全所有缺口，而不是遇到第一个就崩 ----------
@@ -832,7 +889,7 @@ def stage_books(cand=None):
             "chapter_count": cc,
             "upstream_sections": subs,
             "source_url": source_url(t),
-            "has_fulltext": t in FULLTEXT_BOOKS,
+            "has_fulltext": t in ft,
         })
 
     save_json(PATH_BOOKS, books)
@@ -860,7 +917,11 @@ def chapter_list_for(book):
         # 过滤非正文页（凡例/序/附录 保留，它们是正常内容）
         return [("", s.split("/", 1)[1] if "/" in s else s, s) for s in subs]
     links = toc_links(book)
-    return [("", l, l) for l in links]
+    if links:
+        return [("", l, l) for l in links]
+    # C. 单页作品（无子页、无目录）：整篇内容就在书籍页上，当作唯一一章
+    #    这类书多为单篇短篇小说或笔记体的短篇集，估字数通常在 3 万字以内
+    return [("", book, book)]
 
 
 def stage_chapters():
@@ -870,7 +931,9 @@ def stage_chapters():
     log("=" * 60)
 
     store = load_json(PATH_CHAPTERS, {})
-    for book in FULLTEXT_BOOKS:
+    ft_books = compute_fulltext_books()
+    log("本轮正文书 %d 本" % len(ft_books))
+    for book in ft_books:
         log("")
         log("--- 《%s》 ---" % book)
 
@@ -1029,7 +1092,7 @@ TRAD_RESIDUE = set(
     "偉劉吳呂嚴慶楊樸滸熾燈紳諤貫邁鑒閑閒陳鶚"
     "國義傳遊記鏡緣殘誌異齋齡俠劍們兒堅報場塊夢宮寶廣後戲斬會東"
     "漢淨濟獨現畫發監筆繡續羅聖興華萬藪蘆蟲觀訣許話語說談諧貓負"
-    "財載達遺鄰銀鋒錄錢鍾鐵鐸陽雜雲電韓顛顯飛餘饑馗馬鬧齪齷紅樓"
+    "財載達遺鄰銀鋒錄錢鍾鐵鐸陽雜雲電韓顛顯飛餘饑馬鬧齪齷紅樓"
     "夢滸魯貫樸齡櫻戰擊據隻雙離難雞霧靈靜響頁頂項順須預頓領頭"
     "薩謝禪呉鴻濤吶"
 )

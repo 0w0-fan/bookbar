@@ -214,7 +214,11 @@ INSERT INTO book_category (name, sort_order) VALUES
 ('神魔',     6),
 ('谴责',     7),
 ('笔记',     8),
-('科幻',     9);
+('科幻',     9),
+('史部',    10),
+('诗集',    11),
+('别集',    12),
+('游记',    13);
 
 -- 10 个标签
 INSERT INTO book_tag (name) VALUES

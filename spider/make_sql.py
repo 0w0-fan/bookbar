@@ -34,6 +34,10 @@ CATEGORY_ID = {
     "谴责": 7,
     "笔记": 8,
     "科幻": 9,
+    "史部": 10,
+    "诗集": 11,
+    "别集": 12,
+    "游记": 13,
 }
 
 # 标签：作者名 → book_tag.id（与 bookbar_init.sql 的 10 个标签一致）
@@ -143,9 +147,11 @@ def main():
     # ---------------- 章节 ----------------
     total_ch = 0
     cid = 1          # 全局章节 id：三本书共用，不能每本从 1 重来（否则主键冲突）
-    for book_name in ["紅樓夢", "三國演義", "吶喊"]:
-        if book_name not in chapters_store:
-            continue
+    # 遍历所有已采正文的书（不再硬编码三本），顺序与 books.json 一致
+    ft_books = [b["title"] for b in books if b.get("has_fulltext")
+                and b["title"] in chapters_store]
+    print("  正文书 %d 本" % len(ft_books))
+    for book_name in ft_books:
         # 找到这本书在 books 里的序号 = book.id
         book_id = None
         for b in books:

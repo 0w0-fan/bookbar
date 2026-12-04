@@ -45,11 +45,11 @@ Java 企业级应用开发 课程期末项目（**C 挑战档**）——Spring B
 ### 3.1 准备数据库
 
 ```powershell
-# 建库 + 9 张表 + 种子数据（管理员/VIP/普通用户、9 分类、10 标签）
+# 建库 + 9 张表 + 种子数据（管理员/VIP/普通用户、13 分类、10 标签）
 Get-Content sql\bookbar_init.sql -Raw -Encoding utf8 |
   & "D:\Project\mysql\mysql-8.4.13-winx64\bin\mysql.exe" -uroot -p --default-character-set=utf8mb4
 
-# 书籍与章节数据（50 本 + 258 章）
+# 书籍与章节数据（165 本 + 403 章）
 Get-Content sql\bookbar_data.sql -Raw -Encoding utf8 |
   & "D:\Project\mysql\mysql-8.4.13-winx64\bin\mysql.exe" -uroot -p --default-character-set=utf8mb4
 ```
@@ -254,7 +254,7 @@ bookbar/
 ├── pom.xml
 ├── sql/
 │   ├── bookbar_init.sql      建库 + 9 张表 + 种子数据
-│   └── bookbar_data.sql      50 本书 / 258 章（由爬虫生成）
+│   └── bookbar_data.sql      165 本书 / 403 章（由爬虫生成）
 ├── spider/
 │   ├── wikisource_spider.py  维基文库采集（仅标准库，1 请求/秒）
 │   ├── make_sql.py           JSON → SQL

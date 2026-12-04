@@ -30,3 +30,6 @@ log.txt
 # 系统垃圾
 .DS_Store
 Thumbs.db
+
+# 交付文档与打包产物（随课程提交，不入库）
+docs/
