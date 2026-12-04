@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--
+  书籍列表分页片段
+  用法：<div th:replace="~{fragments/pager :: booksPager(${pageNum}, ${pages}, ${keyword}, ${categoryId}, ${tagId}, ${author})}"></div>
+
+  为什么把条件一个个列出来，而不是拼一个 query 字符串：
+  Thymeleaf 的 @{...(...)} 会自动对参数做 URL 编码，并且**自动省略 null 参数**。
+  手拼字符串既要自己 encode，又要处理「值为空时留下 categoryId=」的脏链接，
+  在这儿显式列出来更不容易出错，也正好让「翻页后条件不丢失」成立。
+-->
+<div th:fragment="booksPager(pageNum, pages, keyword, categoryId, tagId, author)"
+     class="pager" th:if="${pages != null and pages > 1}">
+
+    <span class="pager-info">
+        第 <b th:text="${pageNum}">1</b> / <b th:text="${pages}">1</b> 页
+    </span>
+
+    <a th:if="${pageNum > 1}"
+       th:href="@{/books(pageNum=${pageNum - 1}, keyword=${keyword}, categoryId=${categoryId}, tagId=${tagId}, author=${author})}">上一页</a>
+    <span th:unless="${pageNum > 1}" class="disabled">上一页</span>
+
+    <!-- 页码窗口：当前页前后各 2 页 -->
+    <span class="pager-nums">
+        <th:block th:each="i : ${#numbers.sequence(1, pages)}"
+                  th:if="${pages <= 9 or (i >= pageNum - 2 and i <= pageNum + 2) or i == 1 or i == pages}">
+            <a th:if="${i == pageNum}" class="current" th:text="${i}">1</a>
+            <a th:unless="${i == pageNum}"
+               th:href="@{/books(pageNum=${i}, keyword=${keyword}, categoryId=${categoryId}, tagId=${tagId}, author=${author})}"
+               th:text="${i}">1</a>
+        </th:block>
+    </span>
+
+    <a th:if="${pageNum < pages}"
+       th:href="@{/books(pageNum=${pageNum + 1}, keyword=${keyword}, categoryId=${categoryId}, tagId=${tagId}, author=${author})}">下一页</a>
+    <span th:unless="${pageNum < pages}" class="disabled">下一页</span>
+
+    <a th:href="@{/books(pageNum=1, keyword=${keyword}, categoryId=${categoryId}, tagId=${tagId}, author=${author})}">首页</a>
+    <a th:href="@{/books(pageNum=${pages}, keyword=${keyword}, categoryId=${categoryId}, tagId=${tagId}, author=${author})}">末页</a>
+</div>
+</body>
+</html>

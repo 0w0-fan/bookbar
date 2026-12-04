@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bookbar.mapper.BookshelfMapper">
+
+    <!-- 幂等加入：联合唯一键 uk_user_book(user_id, book_id) 兜底，重复插入被忽略 -->
+    <insert id="insertIgnore">
+        INSERT IGNORE INTO bookshelf (user_id, book_id, create_time)
+        VALUES (#{userId}, #{bookId}, NOW())
+    </insert>
+
+    <delete id="delete">
+        DELETE FROM bookshelf WHERE user_id = #{userId} AND book_id = #{bookId}
+    </delete>
+
+    <select id="count" resultType="int">
+        SELECT COUNT(*) FROM bookshelf WHERE user_id = #{userId} AND book_id = #{bookId}
+    </select>
+
+    <select id="listByUser" resultType="com.bookbar.vo.BookVO">
+        SELECT b.id, b.title, b.title_simple, b.author, b.cover_url,
+               b.word_count, b.chapter_count, b.status, b.heat, b.category_id,
+               c.name AS category_name, s.create_time
+        FROM bookshelf s
+        JOIN book b ON b.id = s.book_id
+        LEFT JOIN book_category c ON c.id = b.category_id
+        WHERE s.user_id = #{userId}
+        ORDER BY s.create_time DESC, s.id DESC
+    </select>
+
+</mapper>

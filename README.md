@@ -128,7 +128,33 @@ java -jar target\bookbar-1.0.0.jar --spring.profiles.active=prod
 
 ---
 
-## 6. 目录结构
+## 6. 前台功能（阶段 4）
+
+| 页面 | 路径 | 说明 |
+|---|---|---|
+| 首页 | `/` | 推荐 / 最新 / 热门三栏，每栏 8 本；分类快捷入口 |
+| 书库 | `/books` | 分页 12 本/页；关键词、分类、标签、作者**四条件自由组合** |
+| 搜索 | `/search` | 等价 `/books?keyword=`，保留独立入口 |
+| 详情 | `/books/{id}` | 简介、标签、目录（前 12 章）、书评、加入书架、继续阅读 |
+| 目录 | `/books/{id}/chapters` | 全部章节；无权章节标 `VIP` |
+| 阅读器 | `/books/{id}/read/{chapterId}` | 上/下一章、字号缩放、三种背景色、进度自动保存 |
+| 书架 | `/bookshelf` | 我的收藏 |
+
+**关键实现**
+
+- **多条件分页**：MyBatis `<where>` + `<if>` 动态 SQL，四条件任意组合；
+  分页由 PageHelper 完成，翻页链接显式带上全部条件，**翻页后条件不丢失**。
+- **越界页码**：`pageNum<=0` 归一到第 1 页；超出总页数归到末页（PageHelper `reasonable=true`）。
+- **章节权限**：VIP/ADMIN 读全部，USER 与访客只读前 3 章。判断在 **Service 层**，
+  被锁章节的正文**不会进入模板**（不是用 CSS 藏起来）。
+- **书架幂等**：`INSERT IGNORE` + 联合唯一键，重复点击不报错也不产生第二行。
+- **进度 upsert**：`INSERT ... ON DUPLICATE KEY UPDATE`，一条 SQL 完成有则更新无则插入。
+- **CSRF**：所有 `POST/DELETE` 接口要求 `_csrf`，页面通过 `<meta name="_csrf">` 提供，
+  `book.js` / `reader.js` 读取后放进请求头。
+
+---
+
+## 7. 目录结构
 
 ```
 bookbar/
@@ -152,7 +178,7 @@ bookbar/
 
 ---
 
-## 7. 数据来源与合规
+## 8. 数据来源与合规
 
 - 数据源：**中文维基文库**（https://zh.wikisource.org），**仅公有领域作品**（作者逝世逾 50 年）。
 - 遵守 robot policy：走代理、**1 请求/秒**、并发 1、可识别 User-Agent。
@@ -161,7 +187,7 @@ bookbar/
 
 ---
 
-## 8. Git 提交规范
+## 9. Git 提交规范
 
 提交信息采用 `type(scope): 描述` 形式，例如：
 

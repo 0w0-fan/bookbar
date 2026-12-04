@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的书架 · 书吧</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+    <meta name="_csrf" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:content="${_csrf.headerName}">
+</head>
+<body>
+<div th:replace="~{fragments/nav :: nav}"></div>
+
+<div class="container">
+    <h2>我的书架</h2>
+    <p class="subtitle">共 <b th:text="${#lists.size(books)}">0</b> 本</p>
+
+    <div class="book-grid" th:if="${!books.isEmpty()}">
+        <th:block th:each="b : ${books}">
+            <div th:replace="~{fragments/book-card :: card(${b})}"></div>
+        </th:block>
+    </div>
+
+    <div class="empty" th:if="${books.isEmpty()}">
+        <p>书架还是空的。</p>
+        <p class="hint">去 <a th:href="@{/books}">全部书籍</a> 挑一本吧。</p>
+    </div>
+</div>
+</body>
+</html>

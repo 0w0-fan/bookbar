@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>全部书籍 · 书吧</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+<body>
+<div th:replace="~{fragments/nav :: nav}"></div>
+
+<div class="container">
+    <h2>全部书籍</h2>
+    <p class="subtitle">共 <b th:text="${total}">0</b> 本 · 关键词、分类、标签、作者可自由组合</p>
+
+    <!--
+      筛选表单：四个条件可任意组合（任务书表 6 R03）
+      用 GET + 显式列出条件，提交后地址栏保留全部条件，翻页时再由分页片段带上
+    -->
+    <form class="filter-bar" th:action="@{/books}" method="get">
+        <input type="text" name="keyword" th:value="${keyword}"
+               placeholder="书名 / 作者关键词">
+
+        <select name="categoryId">
+            <option value="">全部分类</option>
+            <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}"
+                    th:selected="${categoryId != null and categoryId == c.id}">分类</option>
+        </select>
+
+        <select name="tagId">
+            <option value="">全部标签</option>
+            <option th:each="t : ${tags}" th:value="${t.id}" th:text="${t.name}"
+                    th:selected="${tagId != null and tagId == t.id}">标签</option>
+        </select>
+
+        <input type="text" name="author" th:value="${author}" placeholder="作者">
+
+        <button type="submit" class="btn-primary">筛选</button>
+        <a class="btn-ghost" th:href="@{/books}">重置</a>
+    </form>
+
+    <!-- 结果 -->
+    <div class="book-grid" th:if="${!books.isEmpty()}">
+        <th:block th:each="b : ${books}">
+            <div th:replace="~{fragments/book-card :: card(${b})}"></div>
+        </th:block>
+    </div>
+
+    <div class="empty" th:if="${books.isEmpty()}">
+        <p>没有符合条件的书。</p>
+        <p class="hint">试试减少筛选条件，或 <a th:href="@{/books}">查看全部</a>。</p>
+    </div>
+
+    <div th:replace="~{fragments/pager :: booksPager(${pageNum}, ${pages}, ${keyword}, ${categoryId}, ${tagId}, ${author})}"></div>
+</div>
+</body>
+</html>

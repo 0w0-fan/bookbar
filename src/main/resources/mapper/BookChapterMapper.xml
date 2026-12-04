@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bookbar.mapper.BookChapterMapper">
+
+    <!--
+      目录查询：故意不选 content。
+      一章《紅樓夢》正文约 6000 字，120 章全带出来就是 70 万字，页面必然卡死。
+    -->
+    <select id="listByBookId" resultType="BookChapter">
+        SELECT id, book_id, volume, chapter_no, title, word_count
+        FROM book_chapter
+        WHERE book_id = #{bookId}
+        ORDER BY chapter_no ASC
+    </select>
+
+    <!-- 单章正文：只查一行，LONGTEXT 也只取这一行 -->
+    <select id="findContentById" resultType="BookChapter">
+        SELECT id, book_id, volume, chapter_no, title, content, word_count
+        FROM book_chapter
+        WHERE id = #{id}
+    </select>
+
+    <select id="findByBookAndNo" resultType="BookChapter">
+        SELECT id, book_id, volume, chapter_no, title, word_count
+        FROM book_chapter
+        WHERE book_id = #{bookId} AND chapter_no = #{chapterNo}
+    </select>
+
+    <!-- 上一章：小于当前序号里最大的那个（不加 <= 避免拿到自己） -->
+    <select id="findPrev" resultType="BookChapter">
+        SELECT id, book_id, chapter_no, title
+        FROM book_chapter
+        WHERE book_id = #{bookId} AND chapter_no &lt; #{chapterNo}
+        ORDER BY chapter_no DESC
+        LIMIT 1
+    </select>
+
+    <!-- 下一章：大于当前序号里最小的那个 -->
+    <select id="findNext" resultType="BookChapter">
+        SELECT id, book_id, chapter_no, title
+        FROM book_chapter
+        WHERE book_id = #{bookId} AND chapter_no &gt; #{chapterNo}
+        ORDER BY chapter_no ASC
+        LIMIT 1
+    </select>
+
+    <select id="countByBookId" resultType="int">
+        SELECT COUNT(*) FROM book_chapter WHERE book_id = #{bookId}
+    </select>
+
+</mapper>

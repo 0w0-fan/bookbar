@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bookbar.mapper.BookMapper">
+
+    <!--
+      基础字段 + 分类名（一对一 association）
+      课程第 5.2 节做法：不动实体类，展示字段放 VO，用 association 塞进去
+    -->
+    <resultMap id="bookVOMap" type="BookVO">
+        <id column="id" property="id"/>
+        <result column="title" property="title"/>
+        <result column="title_simple" property="titleSimple"/>
+        <result column="author" property="author"/>
+        <result column="cover_url" property="coverUrl"/>
+        <result column="intro" property="intro"/>
+        <result column="word_count" property="wordCount"/>
+        <result column="chapter_count" property="chapterCount"/>
+        <result column="status" property="status"/>
+        <result column="heat" property="heat"/>
+        <result column="category_id" property="categoryId"/>
+        <result column="source_url" property="sourceUrl"/>
+        <result column="create_time" property="createTime"/>
+        <association property="categoryName" column="category_name" javaType="String"/>
+        <association property="tagNames" column="tag_names" javaType="String"/>
+    </resultMap>
+
+    <sql id="bookColumns">
+        b.id, b.title, b.title_simple, b.author, b.cover_url, b.intro,
+        b.word_count, b.chapter_count, b.status, b.heat, b.category_id,
+        b.source_url, b.create_time,
+        c.name AS category_name,
+        (SELECT GROUP_CONCAT(t.name ORDER BY t.id SEPARATOR ' · ')
+           FROM book_tag_rel r JOIN book_tag t ON t.id = r.tag_id
+          WHERE r.book_id = b.id) AS tag_names
+    </sql>
+
+    <!--
+      多条件动态查询（任务书表 6 R03）
+      <where> 自动去掉第一个条件前的 AND；<if> 判断空串与 null 两种情况
+      模糊查询用 concat('%', #{}, '%')，不做字符串拼接，杜绝注入
+    -->
+    <select id="search" resultMap="bookVOMap">
+        SELECT <include refid="bookColumns"/>
+        FROM book b
+        LEFT JOIN book_category c ON c.id = b.category_id
+        <where>
+            <!-- 前台只展示已上架：status 1 连载 / 2 完结；0 为下架或草稿 -->
+            AND b.status &lt;&gt; 0
+            <if test="keyword != null and keyword != ''">
+                AND (b.title LIKE CONCAT('%', #{keyword}, '%')
+                     OR b.title_simple LIKE CONCAT('%', #{keyword}, '%')
+                     OR b.author LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="categoryId != null">
+                AND b.category_id = #{categoryId}
+            </if>
+            <if test="author != null and author != ''">
+                AND b.author LIKE CONCAT('%', #{author}, '%')
+            </if>
+            <if test="tagId != null">
+                AND EXISTS (SELECT 1 FROM book_tag_rel r
+                             WHERE r.book_id = b.id AND r.tag_id = #{tagId})
+            </if>
+        </where>
+        ORDER BY b.id ASC
+    </select>
+
+    <select id="findById" resultMap="bookVOMap">
+        SELECT <include refid="bookColumns"/>
+        FROM book b
+        LEFT JOIN book_category c ON c.id = b.category_id
+        WHERE b.id = #{id}
+    </select>
+
+    <select id="findLatest" resultMap="bookVOMap">
+        SELECT <include refid="bookColumns"/>
+        FROM book b
+        LEFT JOIN book_category c ON c.id = b.category_id
+        WHERE b.status &lt;&gt; 0
+        ORDER BY b.create_time DESC, b.id DESC
+        LIMIT #{limit}
+    </select>
+
+    <select id="findHot" resultMap="bookVOMap">
+        SELECT <include refid="bookColumns"/>
+        FROM book b
+        LEFT JOIN book_category c ON c.id = b.category_id
+        WHERE b.status &lt;&gt; 0
+        ORDER BY b.heat DESC, b.id ASC
+        LIMIT #{limit}
+    </select>
+
+    <select id="findRecommended" resultMap="bookVOMap">
+        SELECT <include refid="bookColumns"/>
+        FROM book b
+        LEFT JOIN book_category c ON c.id = b.category_id
+        WHERE b.status &lt;&gt; 0
+        ORDER BY b.word_count DESC, b.id ASC
+        LIMIT #{limit}
+    </select>
+
+    <select id="countByCategory" resultType="int">
+        SELECT COUNT(*) FROM book WHERE category_id = #{categoryId} AND status &lt;&gt; 0
+    </select>
+
+    <update id="increaseHeat">
+        UPDATE book SET heat = heat + 1 WHERE id = #{id}
+    </update>
+
+    <!--
+      热度重算（定时任务调用）：基础热度 = 被收藏次数 × 10 + 原有热度的一半，
+      保证数值会变（答辩现场可见），又不会越跑越离谱
+    -->
+    <update id="recalcHeat">
+        UPDATE book b
+        SET b.heat = (SELECT COUNT(*) FROM bookshelf s WHERE s.book_id = b.id) * 10
+                     + FLOOR(b.heat / 2)
+    </update>
+
+</mapper>

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--
+  书籍卡片片段
+  用法：<div th:replace="~{fragments/book-card :: card(${book})}"></div>
+
+  封面：维基文库无封面图，用 CSS 渐变 + 书名首字生成占位封面。
+  色号由后端 BookVO.getCoverPalette()（id % 6）给出，保证同一本书颜色固定。
+-->
+<div th:fragment="card(book)" class="book-card">
+    <a th:href="@{/books/{id}(id=${book.id})}" class="book-cover-link">
+        <div class="book-cover" th:classappend="'palette-' + ${book.coverPalette}">
+            <span class="cover-char" th:text="${book.coverChar}">书</span>
+            <span class="cover-title" th:text="${book.titleSimple}">书名</span>
+        </div>
+    </a>
+    <div class="book-meta">
+        <a class="book-title" th:href="@{/books/{id}(id=${book.id})}"
+           th:text="${book.titleSimple}" th:title="${book.title}">书名</a>
+        <p class="book-author" th:text="${book.author}">作者</p>
+        <p class="book-sub">
+            <span th:if="${book.categoryName != null}" th:text="${book.categoryName}">分类</span>
+            <span th:if="${book.chapterCount != null and book.chapterCount > 0}"
+                  th:text="' · ' + ${book.chapterCount} + ' 章'"> · 0 章</span>
+        </p>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${book.titleSimple} + ' · 书吧'">书籍详情</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+    <meta name="_csrf" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:content="${_csrf.headerName}">
+</head>
+<body>
+<div th:replace="~{fragments/nav :: nav}"></div>
+
+<div class="container">
+    <div class="detail-head">
+        <div class="book-cover large" th:classappend="'palette-' + ${book.coverPalette}">
+            <span class="cover-char" th:text="${book.coverChar}">书</span>
+            <span class="cover-title" th:text="${book.titleSimple}">书名</span>
+        </div>
+
+        <div class="detail-info">
+            <h1 th:text="${book.titleSimple}">书名</h1>
+            <p class="detail-original" th:if="${book.title != book.titleSimple}"
+               th:text="'原文题名：' + ${book.title}">原文题名</p>
+            <p class="detail-line">
+                <span th:text="${book.author}">作者</span>
+                <span th:if="${book.categoryName != null}" th:text="' · ' + ${book.categoryName}">分类</span>
+                <span th:text="' · ' + ${book.wordCount} + ' 字'">字数</span>
+                <span th:if="${chapterTotal > 0}" th:text="' · ' + ${chapterTotal} + ' 章'">章数</span>
+            </p>
+
+            <p class="detail-tags" th:if="${!tagsOfBook.isEmpty()}">
+                <a th:each="t : ${tagsOfBook}" th:href="@{/books(tagId=${t.id})}"
+                   th:text="${t.name}" class="tag">标签</a>
+            </p>
+
+            <!-- 阅读入口 -->
+            <div class="detail-actions">
+                <a th:if="${chapterTotal > 0 and progress == null}"
+                   th:href="@{/books/{id}/read/{cid}(id=${book.id}, cid=${chapters[0].id})}"
+                   class="btn-primary">开始阅读</a>
+
+                <a th:if="${progress != null and progress.chapterId != null}"
+                   th:href="@{/books/{id}/read/{cid}(id=${book.id}, cid=${progress.chapterId})}"
+                   class="btn-primary">
+                    继续阅读（<span th:text="${progress.percent}">0</span>%）
+                </a>
+
+                <a th:href="@{/books/{id}/chapters(id=${book.id})}" class="btn-ghost">章节目录</a>
+
+                <!-- 加入书架：登录后可用；未登录时点击会被拦截到登录页 -->
+                <button type="button" class="btn-ghost" id="shelfBtn"
+                        th:attr="data-book-id=${book.id}, data-in-shelf=${inBookshelf}"
+                        th:text="${inBookshelf} ? '已在书架' : '加入书架'">加入书架</button>
+            </div>
+
+            <p class="detail-hint" th:if="${chapterTotal == 0}">
+                这本书目前只有元数据，正文尚未录入。
+            </p>
+            <p class="detail-hint" th:if="${chapterTotal > 0 and !canReadAll}">
+                提示：普通账号可免费阅读前 <b th:text="${freeLimit}">3</b> 章，全部章节需要 VIP。
+            </p>
+        </div>
+    </div>
+
+    <!-- 简介 -->
+    <section class="section">
+        <h2>内容简介</h2>
+        <p class="detail-intro" th:text="${book.intro}">简介</p>
+        <p class="hint" th:if="${book.sourceUrl != null}">
+            数据来源：<a th:href="${book.sourceUrl}" target="_blank" rel="noopener">维基文库</a>
+        </p>
+    </section>
+
+    <!-- 目录（前 12 章） -->
+    <section class="section" th:if="${chapterTotal > 0}">
+        <div class="section-head">
+            <h2>章节目录</h2>
+            <a th:href="@{/books/{id}/chapters(id=${book.id})}">查看全部 <span th:text="${chapterTotal}">0</span> 章 →</a>
+        </div>
+        <ul class="chapter-list">
+            <li th:each="c : ${chapters}">
+                <a th:href="@{/books/{id}/read/{cid}(id=${book.id}, cid=${c.id})}">
+                    <span class="chapter-no" th:text="${c.chapterNo}">1</span>
+                    <span class="chapter-title" th:text="${c.title}">章节标题</span>
+                    <span class="chapter-words" th:text="${c.wordCount} + ' 字'">字数</span>
+                </a>
+            </li>
+        </ul>
+    </section>
+
+    <!-- 书评 -->
+    <section class="section" id="comments">
+        <div class="section-head">
+            <h2>读者书评</h2>
+            <span class="hint" th:text="${#lists.size(comments)} + ' 条'">0 条</span>
+        </div>
+
+        <div class="comment-form" sec:authorize="isAuthenticated()">
+            <textarea id="commentInput" rows="3" maxlength="1000"
+                      placeholder="写下你的读后感…"></textarea>
+            <div class="comment-form-foot">
+                <span class="hint" id="commentMsg"></span>
+                <button type="button" class="btn-primary" id="commentBtn"
+                        th:attr="data-book-id=${book.id}">发表书评</button>
+            </div>
+        </div>
+        <p class="hint" sec:authorize="!isAuthenticated()">
+            <a th:href="@{/login}">登录</a> 后可以发表书评。
+        </p>
+
+        <ul class="comment-list" id="commentList">
+            <li th:each="cm : ${comments}">
+                <div class="comment-head">
+                    <span class="comment-user" th:text="${cm.nickname}">昵称</span>
+                    <span class="comment-time"
+                          th:text="${#dates.format(cm.createTime, 'yyyy-MM-dd HH:mm')}">时间</span>
+                </div>
+                <p class="comment-text" th:text="${cm.content}">内容</p>
+            </li>
+        </ul>
+        <p class="hint" th:if="${#lists.isEmpty(comments)}">还没有书评，来做第一个吧。</p>
+    </section>
+</div>
+
+<script th:src="@{/js/book.js}"></script>
+</body>
+</html>

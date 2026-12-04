@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${reader.chapter.title} + ' · ' + ${book.titleSimple}">阅读</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+    <link rel="stylesheet" th:href="@{/css/reader.css}">
+    <meta name="_csrf" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:content="${_csrf.headerName}">
+</head>
+<body class="reader-body">
+<div th:replace="~{fragments/nav :: nav}"></div>
+
+<!-- 阅读工具条：字号 / 背景 / 目录 -->
+<div class="reader-toolbar">
+    <div class="rt-left">
+        <a th:href="@{/books/{id}(id=${book.id})}" th:text="${book.titleSimple}">书名</a>
+        <span th:text="' · 第 ' + ${reader.chapterNo} + ' / ' + ${reader.totalChapters} + ' 章'">进度</span>
+    </div>
+    <div class="rt-right">
+        <button type="button" class="icon-btn" data-font="dec" title="减小字号">A−</button>
+        <button type="button" class="icon-btn" data-font="reset" title="默认字号">A</button>
+        <button type="button" class="icon-btn" data-font="inc" title="放大字号">A+</button>
+        <button type="button" class="icon-btn" data-theme="paper" title="纸色">纸</button>
+        <button type="button" class="icon-btn" data-theme="sepia" title="米色">米</button>
+        <button type="button" class="icon-btn" data-theme="night" title="夜间">夜</button>
+        <a class="icon-btn" th:href="@{/books/{id}/chapters(id=${book.id})}">目录</a>
+    </div>
+</div>
+
+<div class="reader-wrap">
+    <article class="reader-paper" id="readerPaper">
+        <h1 class="reader-title" th:text="${reader.chapter.title}">章节标题</h1>
+
+        <!-- 被锁：不渲染正文，只给提示（正文根本没进模板） -->
+        <div class="reader-locked" th:if="${reader.locked}">
+            <p class="lock-title">本章需要 VIP 权限</p>
+            <p class="lock-desc">
+                普通账号可阅读每本书前 <b th:text="${reader.freeLimit}">3</b> 章。
+                当前为第 <b th:text="${reader.chapterNo}">4</b> 章。
+            </p>
+            <p class="lock-actions">
+                <a th:href="@{/books/{id}/chapters(id=${book.id})}" class="btn-ghost">返回目录</a>
+                <a th:href="@{/register}" class="btn-primary">注册 / 升级</a>
+            </p>
+        </div>
+
+        <!--
+          用 th:text 而不是 th:utext：正文是纯文本，th:utext 会当 HTML 原样插入，
+          一旦正文里出现 < > 就会破坏结构且绕开转义；换行交给 CSS 的 white-space: pre-wrap
+        -->
+        <div class="reader-content" th:unless="${reader.locked}"
+             th:text="${reader.chapter.content}">正文</div>
+
+        <p class="reader-note" th:unless="${reader.locked}">
+            原文为繁体，未作转换。
+        </p>
+
+        <!-- 上一章 / 下一章 -->
+        <nav class="reader-nav">
+            <a th:if="${reader.prev != null}"
+               th:href="@{/books/{id}/read/{cid}(id=${book.id}, cid=${reader.prev.id})}">
+                ← 上一章：<span th:text="${reader.prev.title}">上一章</span>
+            </a>
+            <span th:unless="${reader.prev != null}" class="disabled">← 已是第一章</span>
+
+            <a th:if="${reader.next != null}"
+               th:href="@{/books/{id}/read/{cid}(id=${book.id}, cid=${reader.next.id})}">
+                下一章：<span th:text="${reader.next.title}">下一章</span> →
+            </a>
+            <span th:unless="${reader.next != null}" class="disabled">已是最后一章 →</span>
+        </nav>
+    </article>
+</div>
+
+<!-- 进度自动保存需要的上下文 -->
+<div id="readerCtx" hidden
+     th:attr="data-book-id=${book.id},
+              data-chapter-id=${reader.chapter.id},
+              data-chapter-no=${reader.chapterNo},
+              data-total=${reader.totalChapters},
+              data-logged-in=${loggedIn}"></div>
+
+<script th:src="@{/js/reader.js}"></script>
+</body>
+</html>

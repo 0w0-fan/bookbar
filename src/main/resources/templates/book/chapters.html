@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${book.titleSimple} + ' · 章节目录'">章节目录</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+<body>
+<div th:replace="~{fragments/nav :: nav}"></div>
+
+<div class="container">
+    <p class="crumb"><a th:href="@{/books/{id}(id=${book.id})}"
+                        th:text="${book.titleSimple}">书名</a> / 章节目录</p>
+
+    <h2 th:text="${book.titleSimple} + ' · 目录'">目录</h2>
+    <p class="subtitle">
+        共 <b th:text="${chapterTotal}">0</b> 章
+        <span th:if="${!canReadAll}"
+              th:text="'（普通账号可读前 ' + ${freeLimit} + ' 章）'">（限制）</span>
+    </p>
+
+    <ul class="chapter-list full">
+        <li th:each="c : ${chapters}">
+            <a th:href="@{/books/{id}/read/{cid}(id=${book.id}, cid=${c.id})}"
+               th:classappend="${!canReadAll and c.chapterNo > freeLimit} ? 'locked' : ''">
+                <span class="chapter-no" th:text="${c.chapterNo}">1</span>
+                <span class="chapter-title" th:text="${c.title}">章节标题</span>
+                <span class="chapter-words" th:text="${c.wordCount} + ' 字'">字数</span>
+                <span class="lock-mark"
+                      th:if="${!canReadAll and c.chapterNo > freeLimit}">VIP</span>
+            </a>
+        </li>
+    </ul>
+
+    <p class="hint" th:if="${chapters.isEmpty()}">这本书还没有录入章节。</p>
+</div>
+</body>
+</html>

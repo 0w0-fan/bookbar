@@ -11,28 +11,63 @@
 <div th:replace="~{fragments/nav :: nav}"></div>
 
 <div class="container">
-    <h1>书吧</h1>
-    <p class="subtitle">轻量级在线阅读平台</p>
+    <!-- 顶部横幅 -->
+    <section class="hero">
+        <h1>书吧</h1>
+        <p class="subtitle">五十本公有领域中文经典，在线阅读、收藏与批注</p>
+        <form class="hero-search" th:action="@{/search}" method="get">
+            <input type="text" name="keyword" placeholder="搜书名或作者，如：鲁迅、红楼梦">
+            <button type="submit" class="btn-primary">搜索</button>
+        </form>
+        <div class="hero-cats">
+            <a th:each="c : ${categories}"
+               th:href="@{/books(categoryId=${c.id})}"
+               th:text="${c.name}">分类</a>
+        </div>
+    </section>
 
-    <div class="status-card">
-        <table>
-            <tr><th>当前阶段</th><td>阶段 3 · 认证与权限</td></tr>
-            <tr><th>登录状态</th>
-                <td>
-                    <span sec:authorize="isAuthenticated()">
-                        已登录：<b th:text="${loginName}">-</b>
-                        （<span th:text="${loginRole}">-</span>）
-                    </span>
-                    <span sec:authorize="!isAuthenticated()">未登录（访客）</span>
-                </td>
-            </tr>
-            <tr><th>Spring Boot</th><td>2.7.6</td></tr>
-            <tr><th>JDK</th><td th:text="${jdkVersion}">21</td></tr>
-            <tr><th>端口</th><td>8081</td></tr>
-        </table>
-    </div>
+    <!-- 推荐 -->
+    <section class="section">
+        <div class="section-head">
+            <h2>推荐阅读</h2>
+            <a th:href="@{/books}">查看全部 →</a>
+        </div>
+        <div class="book-grid">
+            <th:block th:each="b : ${recommended}">
+                <div th:replace="~{fragments/book-card :: card(${b})}"></div>
+            </th:block>
+        </div>
+    </section>
 
-    <p class="hint">前台阅读功能在阶段 4 落地；后台管理在阶段 5 落地。</p>
+    <!-- 最新 -->
+    <section class="section">
+        <div class="section-head">
+            <h2>最新上架</h2>
+            <a th:href="@{/books}">查看全部 →</a>
+        </div>
+        <div class="book-grid">
+            <th:block th:each="b : ${latest}">
+                <div th:replace="~{fragments/book-card :: card(${b})}"></div>
+            </th:block>
+        </div>
+    </section>
+
+    <!-- 热门 -->
+    <section class="section">
+        <div class="section-head">
+            <h2>热门榜单</h2>
+            <a th:href="@{/books}">查看全部 →</a>
+        </div>
+        <div class="book-grid">
+            <th:block th:each="b : ${hot}">
+                <div th:replace="~{fragments/book-card :: card(${b})}"></div>
+            </th:block>
+        </div>
+    </section>
 </div>
+
+<footer class="site-foot">
+    <p>数据来源：中文维基文库 · 仅收录公有领域作品 · 正文保留繁体原文</p>
+</footer>
 </body>
 </html>

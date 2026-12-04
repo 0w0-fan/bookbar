@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bookbar.mapper.BookTagMapper">
+
+    <select id="findAll" resultType="BookTag">
+        SELECT id, name FROM book_tag ORDER BY id ASC
+    </select>
+
+    <select id="findByBookId" resultType="BookTag">
+        SELECT t.id, t.name
+        FROM book_tag t
+        JOIN book_tag_rel r ON r.tag_id = t.id
+        WHERE r.book_id = #{bookId}
+        ORDER BY t.id ASC
+    </select>
+
+</mapper>
