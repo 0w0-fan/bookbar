@@ -1,0 +1,26 @@
+# =====================================================================
+# prod —— 生产环境
+# 特点：日志精简、模板开启缓存、不打印 SQL；连独立的 bookbar_prod 库
+# 启动：java -jar bookbar-1.0.0.jar --spring.profiles.active=prod
+# =====================================================================
+
+spring:
+  thymeleaf:
+    cache: true          # 生产必须开启，提升渲染性能
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:bookbar_prod}?serverTimezone=UTC%2B8&useUnicode=true&characterEncoding=UTF-8&useSSL=false&allowPublicKeyRetrieval=true
+
+# 生产不打印 SQL
+mybatis:
+  configuration:
+    log-impl: org.apache.ibatis.logging.nologging.NoLoggingImpl
+
+logging:
+  level:
+    root: warn
+    com.bookbar: info
+  file:
+    name: logs/bookbar-prod.log
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%thread] %logger{36} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%thread] %logger{36} - %msg%n"

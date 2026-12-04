@@ -1,0 +1,89 @@
+# =====================================================================
+# 书吧 · 轻量级在线阅读平台 —— 公共配置
+# ---------------------------------------------------------------------
+# 敏感信息（数据库口令）不写在本文件里：
+#   - 本文件只放公共项与占位符
+#   - 真实口令放 application-local.yml（已被 .gitignore 排除，不进 Git）
+#   - 新环境请复制 application-local.yml.example 为 application-local.yml 后填写
+#
+# Profile 说明（任务书表 6 R04 要求至少 dev / prod 两套）：
+#   local  本机开发（默认激活）：口令来自 application-local.yml
+#   dev    开发环境：debug 日志、Thymeleaf 关闭缓存、打印 SQL
+#   prod   生产环境：info 日志、Thymeleaf 开启缓存、不打印 SQL
+#
+# 切换方式：
+#   java -jar bookbar-1.0.0.jar --spring.profiles.active=prod
+# =====================================================================
+
+server:
+  port: 8081
+  servlet:
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
+
+spring:
+  application:
+    name: bookbar
+  # 默认激活 local（本机开发最省事；生产用命令行参数覆盖）
+  profiles:
+    active: local
+  # 关键：显式导入本机口令文件，使其在【所有 profile】下都生效。
+  # 否则切换到 dev / prod 时 application-local.yml 不会被加载，
+  # 会出现 Access denied ... (using password: NO)。
+  # optional: 前缀保证文件不存在时也能启动（新克隆的仓库只有 .example）。
+  config:
+    import: optional:classpath:application-local.yml
+  thymeleaf:
+    encoding: UTF-8
+    mode: HTML
+    prefix: classpath:/templates/
+    suffix: .html
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 20MB
+
+  # ---------------- 数据源（Druid） ----------------
+  datasource:
+    type: com.alibaba.druid.pool.DruidDataSource
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    # 口令与账号从环境变量取，缺省值留空 —— 绝不把真实口令写进仓库
+    # 说明：characterEncoding 只接受 Java 字符集名，写 utf8mb4 会抛
+    #      WrongArgumentException: Unsupported character encoding 'utf8mb4'
+    #      库/表的 utf8mb4 由建库语句与连接 collation 决定
+    username: ${DB_USER:root}
+    password: ${DB_PASSWORD:}
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:bookbar}?serverTimezone=UTC%2B8&useUnicode=true&characterEncoding=UTF-8&useSSL=false&allowPublicKeyRetrieval=true
+    druid:
+      initial-size: 5
+      min-idle: 5
+      max-active: 20
+      max-wait: 60000
+      time-between-eviction-runs-millis: 60000
+      min-evictable-idle-time-millis: 300000
+      validation-query: SELECT 1
+      test-while-idle: true
+      test-on-borrow: false
+      test-on-return: false
+      filters: stat
+
+# ---------------- MyBatis ----------------
+mybatis:
+  mapper-locations: classpath:mapper/*.xml
+  type-aliases-package: com.bookbar.pojo
+  configuration:
+    map-underscore-to-camel-case: true
+
+# ---------------- PageHelper 分页 ----------------
+pagehelper:
+  helper-dialect: mysql
+  reasonable: true
+  support-methods-arguments: true
+  params: count=countSql
+
+# ---------------- 文件上传目录 ----------------
+file:
+  upload:
+    path: D:/file/bookbar/covers

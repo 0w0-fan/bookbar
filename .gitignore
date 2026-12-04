@@ -1,0 +1,32 @@
+HELP.md
+target/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+### IntelliJ IDEA ###
+.idea/
+*.iws
+*.iml
+*.ipr
+
+### VS Code ###
+.vscode/
+
+### 本项目补充 ###
+# 爬虫中间产物不进仓库（任务文档 6.2）
+spider/output/
+spider/__pycache__/
+*.pyc
+
+# 真实部署配置（含数据库账号密码）——只提交 .example
+src/main/resources/application-local.properties
+src/main/resources/application-local.yml
+
+# 运行日志
+*.log
+log.txt
+
+# 系统垃圾
+.DS_Store
+Thumbs.db

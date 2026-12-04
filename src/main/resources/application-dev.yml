@@ -1,0 +1,24 @@
+# =====================================================================
+# dev —— 本机/开发环境
+# 特点：日志最详细、模板不缓存、打印真实 SQL，便于调试
+# 启动：java -jar bookbar-1.0.0.jar --spring.profiles.active=dev
+# =====================================================================
+
+spring:
+  thymeleaf:
+    cache: false         # 开发期必须关闭，否则改页面看不到效果
+
+mybatis:
+  configuration:
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl   # 打印 SQL
+
+logging:
+  level:
+    root: info
+    com.bookbar: debug
+    com.bookbar.mapper: debug
+  pattern:
+    console: "%d{HH:mm:ss.SSS} %-5level [%thread] %logger{36} - %msg%n"
+
+# dev 连 bookbar 库（默认值已在 application.yml，这里显式写出便于对照）
+# 口令仍从 application-local.yml 或环境变量 DB_PASSWORD 读取

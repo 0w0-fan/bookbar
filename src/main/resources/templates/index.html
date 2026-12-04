@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>书吧 · 轻量级在线阅读平台</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+<body>
+<div class="container">
+    <h1>书吧</h1>
+    <p class="subtitle">轻量级在线阅读平台 —— 骨架启动成功（阶段 0）</p>
+
+    <div class="status-card">
+        <table>
+            <tr><th>项</th><th>值</th></tr>
+            <tr><td>Spring Boot</td><td>2.7.6</td></tr>
+            <tr><td>JDK</td><td th:text="${jdkVersion}">21</td></tr>
+            <tr><td>端口</td><td>8081</td></tr>
+            <tr><td>构建时间</td><td th:text="${buildTime}">-</td></tr>
+        </table>
+    </div>
+
+    <p class="hint">后续阶段将在此基础上叠加数据库、认证、阅读与后台功能。</p>
+</div>
+</body>
+</html>

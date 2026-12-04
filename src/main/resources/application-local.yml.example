@@ -1,0 +1,6 @@
+# 本文件保存本机真实口令，不进 Git（.gitignore 已排除）。
+# 新环境用法：复制本文件为 application-local.yml，填入真实值即可启动。
+spring:
+  datasource:
+    username: root
+    password: 你的数据库口令
